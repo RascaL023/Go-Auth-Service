@@ -11,22 +11,21 @@ type Service struct {
 	repo Repository
 }
 
-func NewService(repo Repository) (*Service) {
+func NewService(repo Repository) *Service {
 	return &Service{
 		repo: repo,
 	}
 }
 
-
-// ========== READ ==========
+// ============================== READ ==============================
 
 func (s *Service) GetByID(
-	ctx context.Context, 
+	ctx context.Context,
 	id int64,
-) (*Authority, error) {
+) (Authority, error) {
 	authority, err := s.repo.FindByID(ctx, id)
 	if err != nil {
-		return nil, err
+		return Authority{}, err
 	}
 
 	return authority, nil
@@ -35,46 +34,46 @@ func (s *Service) GetByID(
 func (s *Service) GetByIDs(
 	ctx context.Context,
 	ids []int64,
-) ([]*Authority, error) {
+) ([]Authority, error) {
 	authorities, err := s.repo.FindByIDs(ctx, ids)
 	if err != nil {
-		return nil, err
+		return []Authority{}, err
 	}
 
 	return authorities, nil
 }
 
-// ========== WRITE ==========
+// ============================== WRITE ==============================
 
 func (s *Service) Create(
 	ctx context.Context,
 	entity Authority,
-) (*Authority, error) {
+) (Authority, error) {
 	if err := s.throwIfNameExist(entity.Name); err != nil {
-		return nil, err
+		return Authority{}, err
 	}
 
 	entity.CreatedAt = time.Now().Unix()
 	authority, err := s.repo.Create(ctx, entity)
 	if err != nil {
-		return nil, err
+		return Authority{}, err
 	}
 
 	return authority, nil
 }
 
 func (s *Service) Update(
-	ctx context.Context, 
+	ctx context.Context,
 	entity Authority,
-) (*Authority, error) {
+) (Authority, error) {
 	existing, err := s.repo.FindByID(ctx, entity.ID)
-	if  err != nil {
-		return nil, err
+	if err != nil {
+		return Authority{}, err
 	}
 
 	if existing.Name != entity.Name {
 		if err := s.throwIfNameExist(entity.Name); err != nil {
-			return nil, err
+			return Authority{}, err
 		}
 	}
 
@@ -84,7 +83,7 @@ func (s *Service) Update(
 
 	updated, err := s.repo.Update(ctx, entity)
 	if err != nil {
-		return nil, err
+		return Authority{}, err
 	}
 
 	return updated, nil
@@ -105,14 +104,19 @@ func (s *Service) DeleteByID(
 // ========== UTIL ==========
 
 func (s *Service) throwIfNameExist(name string) error {
-	if exist := s.repo.ExistByName(name); exist {
+	exist, err := s.repo.ExistByName(name)
+	if err != nil {
+		return err
+	}
+
+	if exist {
 		return domain.NewAppError(
 			domain.ErrDuplicate,
 			fmt.Sprintf(
 				"Authority with name %s already exist, name must be unique",
 				name,
-				),
-			)
+			),
+		)
 	}
 
 	return nil

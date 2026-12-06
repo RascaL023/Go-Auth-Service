@@ -9,48 +9,47 @@ import (
 )
 
 type MemoryAuthorityRepository struct {
-	db 			map[int64]*entity.Authority
-	mtx			sync.RWMutex
-	nameIndex	map[string]*entity.Authority
-	lastID		int64
+	db        map[int64]*entity.Authority
+	mtx       sync.RWMutex
+	nameIndex map[string]*entity.Authority
+	lastID    int64
 }
 
 func New(db map[int64]*entity.Authority) (*MemoryAuthorityRepository, error) {
 	repo := &MemoryAuthorityRepository{
-		db: db,
+		db:        db,
 		nameIndex: make(map[string]*entity.Authority),
-		lastID: 1,
+		lastID:    1,
 	}
 
 	err := repo.build()
 	return repo, err
 }
 
-// =========== READ ===========
+// =============================== READ ===============================
 
 func (m *MemoryAuthorityRepository) FindByID(
 	ctx context.Context,
 	id int64,
-) (*entity.Authority, error) {
+) (entity.Authority, error) {
 	m.mtx.RLock()
 	defer m.mtx.RUnlock()
 	data, ok := m.db[id]
 	if !ok {
-		return nil, domain.NewAppError(
+		return entity.Authority{}, domain.NewAppError(
 			domain.ErrNotFound,
 			fmt.Sprintf("Cannot found authority with ID: %d", id),
 		)
 	}
 
-	copy := *data
-	return &copy, nil
+	return *data, nil
 }
 
 func (m *MemoryAuthorityRepository) FindByIDs(
 	ctx context.Context,
 	ids []int64,
-) ([]*entity.Authority, error) {
-	var datas []*entity.Authority
+) ([]entity.Authority, error) {
+	var datas []entity.Authority
 	m.mtx.RLock()
 	defer m.mtx.RUnlock()
 
@@ -63,32 +62,31 @@ func (m *MemoryAuthorityRepository) FindByIDs(
 			)
 		}
 
-		copy := *data
-		datas = append(datas, &copy)
+		datas = append(datas, *data)
 	}
 
 	return datas, nil
 }
 
-func (m *MemoryAuthorityRepository) ExistByName(authorityName string) bool {
+func (m *MemoryAuthorityRepository) ExistByName(authorityName string) (bool, error) {
 	m.mtx.RLock()
 	defer m.mtx.RUnlock()
 
 	_, exist := m.nameIndex[authorityName]
-	return exist
+	return exist, nil
 }
 
-// =========== WRITE ===========
+// =============================== WRITE ===============================
 
 func (m *MemoryAuthorityRepository) Create(
 	ctx context.Context,
 	authority entity.Authority,
-) (*entity.Authority, error) {
+) (entity.Authority, error) {
 	m.mtx.Lock()
 	defer m.mtx.Unlock()
 
 	if _, exist := m.nameIndex[authority.Name]; exist {
-		return nil, domain.NewAppError(
+		return entity.Authority{}, domain.NewAppError(
 			domain.ErrDuplicate,
 			fmt.Sprintf("Authority with name %s already exist", authority.Name),
 		)
@@ -98,47 +96,47 @@ func (m *MemoryAuthorityRepository) Create(
 	m.lastID++
 
 	saved := m.save(authority)
-	return &saved, nil
+	return saved, nil
 }
 
 func (m *MemoryAuthorityRepository) Update(
 	ctx context.Context,
 	authority entity.Authority,
-) (*entity.Authority, error) {
+) (entity.Authority, error) {
 	m.mtx.Lock()
 	defer m.mtx.Unlock()
 
-    old, exists := m.db[authority.ID]
-    if !exists {
-        return nil, domain.NewAppError(
-            domain.ErrNotFound,
-            fmt.Sprintf(
-                "Authority with ID %d doesn't exist",
-                authority.ID,
-            ),
-        )
-    }
+	old, exists := m.db[authority.ID]
+	if !exists {
+		return entity.Authority{}, domain.NewAppError(
+			domain.ErrNotFound,
+			fmt.Sprintf(
+				"Authority with ID %d doesn't exist",
+				authority.ID,
+			),
+		)
+	}
 
-    if old.Name != authority.Name {
-        if _, exists := m.nameIndex[authority.Name]; exists {
-            return nil, domain.NewAppError(
-                domain.ErrDuplicate,
-                fmt.Sprintf(
-                    "Authority with name %s already exist",
-                    authority.Name,
-                ),
-            )
-        }
+	if old.Name != authority.Name {
+		if _, exists := m.nameIndex[authority.Name]; exists {
+			return entity.Authority{}, domain.NewAppError(
+				domain.ErrDuplicate,
+				fmt.Sprintf(
+					"Authority with name %s already exist",
+					authority.Name,
+				),
+			)
+		}
 
-        delete(m.nameIndex, old.Name)
-    }
+		delete(m.nameIndex, old.Name)
+	}
 
 	saved := m.save(authority)
-	return &saved, nil
+	return saved, nil
 }
 
 func (m *MemoryAuthorityRepository) DeleteByID(
-	ctx context.Context, 
+	ctx context.Context,
 	id int64,
 ) error {
 	m.mtx.Lock()
@@ -156,7 +154,7 @@ func (m *MemoryAuthorityRepository) DeleteByID(
 	)
 }
 
-// =========== UTIL ===========
+// =============================== UTIL ===============================
 
 func (m *MemoryAuthorityRepository) save(data entity.Authority) entity.Authority {
 	m.db[data.ID] = &data
@@ -164,14 +162,16 @@ func (m *MemoryAuthorityRepository) save(data entity.Authority) entity.Authority
 	return data
 }
 
-func (m *MemoryAuthorityRepository) build() (error) {
+func (m *MemoryAuthorityRepository) build() error {
 	if len(m.db) == 0 {
 		return nil
 	}
 
 	nameIdx := make(map[string]*entity.Authority, len(m.db))
 	var maxID int64
-	for _, data := range m.db {
+	var i int64 = 0
+	for ; i < int64(len(m.db)); i++ {
+		data := m.db[i]
 		if maxID < data.ID {
 			maxID = data.ID
 		}

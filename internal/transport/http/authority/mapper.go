@@ -8,14 +8,14 @@ import (
 
 type FormattedUnixTime int64
 
-func ToAuthorityPublicResponse(a *authority.Authority) AuthorityPublicResponse {
+func ToAuthorityPublicResponse(a authority.Authority) AuthorityPublicResponse {
 	return AuthorityPublicResponse{
 		ID: a.ID,
 		Name: a.Name,
 	}
 }
 
-func ToAuthorityAdminResponse(a *authority.Authority) AuthorityAdminResponse {
+func ToAuthorityAdminResponse(a authority.Authority) AuthorityAdminResponse {
 	return AuthorityAdminResponse{
 		ID: a.ID,
 		Name: a.Name,

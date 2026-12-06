@@ -24,10 +24,10 @@ func New(pool *pgxpool.Pool) *PostgreAuthorityRepository {
 func (p *PostgreAuthorityRepository) FindByID(
 	ctx context.Context, 
 	id int64,
-) (*entity.Authority, error) {
+) (entity.Authority, error) {
 	// TODO: make implementation
 
-	return nil, domain.NewAppError(
+	return entity.Authority{}, domain.NewAppError(
 		domain.ErrInternal,
 		"Not implemented yet",
 	)
@@ -36,18 +36,21 @@ func (p *PostgreAuthorityRepository) FindByID(
 func (p *PostgreAuthorityRepository) FindByIDs(
 	ctx context.Context, 
 	ids []int64,
-) ([]*entity.Authority, error) {
+) ([]entity.Authority, error) {
 	// TODO: make implementation
 
-	return nil, domain.NewAppError(
+	return []entity.Authority{}, domain.NewAppError(
 		domain.ErrInternal,
 		"Not implemented yet",
 	)
 }
 
-func (p *PostgreAuthorityRepository) ExistByName(authorityName string) bool {
+func (p *PostgreAuthorityRepository) ExistByName(authorityName string) (bool, error) {
 
-	return false
+	return false, domain.NewAppError(
+		domain.ErrInternal,
+		"Not implemented yet",
+	)
 }
 
 // =========== WRITE ===========
@@ -55,10 +58,10 @@ func (p *PostgreAuthorityRepository) ExistByName(authorityName string) bool {
 func (p *PostgreAuthorityRepository) Create(
 	ctx context.Context,
 	authority entity.Authority,
-) (*entity.Authority, error) {
+) (entity.Authority, error) {
 	// TODO: make implementation postgre create
 
-	return nil, domain.NewAppError(
+	return entity.Authority{}, domain.NewAppError(
 		domain.ErrInternal,  
 		"Not implemented yet",
 	)
@@ -67,10 +70,10 @@ func (p *PostgreAuthorityRepository) Create(
 func (p *PostgreAuthorityRepository) Update(
 	ctx context.Context,
 	authority entity.Authority,
-) (*entity.Authority, error) {
+) (entity.Authority, error) {
 	// TODO: make implementation postgre update
 
-	return nil, domain.NewAppError(
+	return entity.Authority{}, domain.NewAppError(
 		domain.ErrInternal,  
 		"Not implemented yet",
 	)

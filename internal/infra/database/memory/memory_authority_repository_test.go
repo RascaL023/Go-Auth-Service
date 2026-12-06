@@ -258,7 +258,11 @@ func TestMemoryAuthorityRepository_ExistByName(t *testing.T) {
 		repo, ctx := newTestAuthorityMemoryRepository(t)
 		repo.Create(ctx, authority.Authority{Name: "authority.exists"})
 
-		if !repo.ExistByName("authority.exists") {
+		exist, err := repo.ExistByName("authority.exists")
+		if err != nil {
+			t.Error("failed to call method")
+		}
+		if !exist {
 			t.Error("expected ExistByName to return true for existing name")
 		}
 	})
@@ -266,7 +270,11 @@ func TestMemoryAuthorityRepository_ExistByName(t *testing.T) {
 	t.Run("doesn't exist", func(t *testing.T) {
 		repo, _ := newTestAuthorityMemoryRepository(t)
 
-		if repo.ExistByName("nonexistent") {
+		exist, err := repo.ExistByName("nonexistent")
+		if err != nil {
+			t.Error("failed to call method")
+		}
+		if exist {
 			t.Error("expected ExistByName to return false for non-existent name")
 		}
 	})
@@ -404,11 +412,19 @@ func TestMemoryAuthorityRepository_Update(t *testing.T) {
 			t.Fatalf("unexpected error: %v", err)
 		}
 
-		if !repo.ExistByName("authority.new") {
+		exist, err := repo.ExistByName("authority.new")
+		if err != nil {
+			t.Error("failed to call method")
+		}
+		if !exist {
 			t.Error("expected new name to exist in nameIndex after update")
 		}
 
-		if repo.ExistByName("authority.old") {
+		exist, err = repo.ExistByName("authority.old")
+		if err != nil {
+			t.Error("failed to call method")
+		}
+		if exist {
 			t.Error("expected old name to be removed from nameIndex after update")
 		}
 	})
@@ -515,7 +531,11 @@ func TestMemoryAuthorityRepository_DeleteByID(t *testing.T) {
 			t.Fatalf("unexpected error: %v", err)
 		}
 
-		if repo.ExistByName("authority.delete") {
+		exist, err := repo.ExistByName("authority.delete")
+		if err != nil {
+			t.Error("failed to call method")
+		}
+		if exist {
 			t.Error("expected name to be removed from NameIndex after delete")
 		}
 	})

@@ -23,10 +23,10 @@ func New(db *sql.DB) *SqliteAuthorityRepository {
 func (s *SqliteAuthorityRepository) FindByID(
 	ctx context.Context, 
 	id int64,
-) (*entity.Authority, error) {
+) (entity.Authority, error) {
 	// TODO: make implementation
 
-	return nil, domain.NewAppError(
+	return entity.Authority{}, domain.NewAppError(
 		domain.ErrInternal,
 		"Not implemented yet",
 	)
@@ -35,18 +35,22 @@ func (s *SqliteAuthorityRepository) FindByID(
 func (s *SqliteAuthorityRepository) FindByIDs(
 	ctx context.Context, 
 	ids []int64,
-) ([]*entity.Authority, error) {
+) ([]entity.Authority, error) {
 	// TODO: make implementation
 
-	return nil, domain.NewAppError(
+	return []entity.Authority{}, domain.NewAppError(
 		domain.ErrInternal,
 		"Not implemented yet",
 	)
 }
 
-func (s *SqliteAuthorityRepository) ExistByName(authorityName string) bool {
+func (s *SqliteAuthorityRepository) ExistByName(authorityName string) (bool, error) {
 
-	return false
+	return false, domain.NewAppError(
+		domain.ErrInternal,
+		"Not implemented yet",
+	)
+
 }
 
 // =========== WRITE ===========
@@ -54,10 +58,10 @@ func (s *SqliteAuthorityRepository) ExistByName(authorityName string) bool {
 func (s *SqliteAuthorityRepository) Create(
 	ctx context.Context,
 	authority entity.Authority,
-) (*entity.Authority, error) {
+) (entity.Authority, error) {
 	// TODO: make implementation sqlite create
 
-	return nil, domain.NewAppError(
+	return entity.Authority{}, domain.NewAppError(
 		domain.ErrInternal,  
 		"Not implemented yet",
 	)
@@ -66,10 +70,10 @@ func (s *SqliteAuthorityRepository) Create(
 func (s *SqliteAuthorityRepository) Update(
 	ctx context.Context,
 	authority entity.Authority,
-) (*entity.Authority, error) {
+) (entity.Authority, error) {
 	// TODO: make implementation sqlite update
 
-	return nil, domain.NewAppError(
+	return entity.Authority{}, domain.NewAppError(
 		domain.ErrInternal,  
 		"Not implemented yet",
 	)

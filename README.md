@@ -21,7 +21,8 @@ Go Auth Service is a modular authentication and authorization backend written in
 
 ## Tech Stack
 
-- **Go 1.26.4+** — standard library `net/http`, no web framework
+- **Go v1.27.3+** — standard library `net/http`, no web framework
+
 - **In-memory storage** — current development driver
 - **PostgreSQL / SQLite** — planned persistence adapters (`pgx/v5`, `modernc.org/sqlite`)
 
@@ -29,7 +30,7 @@ Go Auth Service is a modular authentication and authorization backend written in
 
 ### Requirements
 
-- Go 1.26.4 or newer
+- Go v1.27.3 or newer
 
 ### Run locally
 

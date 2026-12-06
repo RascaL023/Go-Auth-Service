@@ -1,15 +1,13 @@
 package authority
 
-import  "context"
+import "context"
 
 type Repository interface {
-
 	FindByID(context.Context, int64) (Authority, error)
 	FindByIDs(context.Context, []int64) ([]Authority, error)
-	ExistByName(string) (bool, error)
+	ExistByName(context.Context, string) (bool, error)
 
 	Create(context.Context, Authority) (Authority, error)
 	Update(context.Context, Authority) (Authority, error)
 	DeleteByID(context.Context, int64) error
-
 }

@@ -9,7 +9,7 @@ import (
 )
 
 type PostgreAuthorityRepository struct {
-	pool	*pgxpool.Pool
+	pool *pgxpool.Pool
 }
 
 func New(pool *pgxpool.Pool) *PostgreAuthorityRepository {
@@ -18,11 +18,10 @@ func New(pool *pgxpool.Pool) *PostgreAuthorityRepository {
 	}
 }
 
-
-// =========== READ ===========
+// =============================== READ ===============================
 
 func (p *PostgreAuthorityRepository) FindByID(
-	ctx context.Context, 
+	ctx context.Context,
 	id int64,
 ) (entity.Authority, error) {
 	// TODO: make implementation
@@ -34,7 +33,7 @@ func (p *PostgreAuthorityRepository) FindByID(
 }
 
 func (p *PostgreAuthorityRepository) FindByIDs(
-	ctx context.Context, 
+	ctx context.Context,
 	ids []int64,
 ) ([]entity.Authority, error) {
 	// TODO: make implementation
@@ -45,7 +44,10 @@ func (p *PostgreAuthorityRepository) FindByIDs(
 	)
 }
 
-func (p *PostgreAuthorityRepository) ExistByName(authorityName string) (bool, error) {
+func (p *PostgreAuthorityRepository) ExistByName(
+	ctx context.Context,
+	authorityName string,
+) (bool, error) {
 
 	return false, domain.NewAppError(
 		domain.ErrInternal,
@@ -53,7 +55,7 @@ func (p *PostgreAuthorityRepository) ExistByName(authorityName string) (bool, er
 	)
 }
 
-// =========== WRITE ===========
+// =============================== WRITE ===============================
 
 func (p *PostgreAuthorityRepository) Create(
 	ctx context.Context,
@@ -62,7 +64,7 @@ func (p *PostgreAuthorityRepository) Create(
 	// TODO: make implementation postgre create
 
 	return entity.Authority{}, domain.NewAppError(
-		domain.ErrInternal,  
+		domain.ErrInternal,
 		"Not implemented yet",
 	)
 }
@@ -74,7 +76,7 @@ func (p *PostgreAuthorityRepository) Update(
 	// TODO: make implementation postgre update
 
 	return entity.Authority{}, domain.NewAppError(
-		domain.ErrInternal,  
+		domain.ErrInternal,
 		"Not implemented yet",
 	)
 }
@@ -85,10 +87,9 @@ func (p *PostgreAuthorityRepository) DeleteByID(
 	// TODO: make implementation postgre delete
 
 	return domain.NewAppError(
-		domain.ErrInternal,  
+		domain.ErrInternal,
 		"Not implemented yet",
 	)
 }
 
-// =========== UTIL ===========
-
+// =============================== UTIL ===============================

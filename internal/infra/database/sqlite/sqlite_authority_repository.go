@@ -8,7 +8,7 @@ import (
 )
 
 type SqliteAuthorityRepository struct {
-	DB		*sql.DB
+	DB *sql.DB
 }
 
 func New(db *sql.DB) *SqliteAuthorityRepository {
@@ -17,11 +17,10 @@ func New(db *sql.DB) *SqliteAuthorityRepository {
 	}
 }
 
-
-// =========== READ ===========
+// =============================== READ ===============================
 
 func (s *SqliteAuthorityRepository) FindByID(
-	ctx context.Context, 
+	ctx context.Context,
 	id int64,
 ) (entity.Authority, error) {
 	// TODO: make implementation
@@ -33,7 +32,7 @@ func (s *SqliteAuthorityRepository) FindByID(
 }
 
 func (s *SqliteAuthorityRepository) FindByIDs(
-	ctx context.Context, 
+	ctx context.Context,
 	ids []int64,
 ) ([]entity.Authority, error) {
 	// TODO: make implementation
@@ -44,7 +43,10 @@ func (s *SqliteAuthorityRepository) FindByIDs(
 	)
 }
 
-func (s *SqliteAuthorityRepository) ExistByName(authorityName string) (bool, error) {
+func (s *SqliteAuthorityRepository) ExistByName(
+	ctx context.Context,
+	authorityName string,
+) (bool, error) {
 
 	return false, domain.NewAppError(
 		domain.ErrInternal,
@@ -53,7 +55,7 @@ func (s *SqliteAuthorityRepository) ExistByName(authorityName string) (bool, err
 
 }
 
-// =========== WRITE ===========
+// =============================== WRITE ===============================
 
 func (s *SqliteAuthorityRepository) Create(
 	ctx context.Context,
@@ -62,7 +64,7 @@ func (s *SqliteAuthorityRepository) Create(
 	// TODO: make implementation sqlite create
 
 	return entity.Authority{}, domain.NewAppError(
-		domain.ErrInternal,  
+		domain.ErrInternal,
 		"Not implemented yet",
 	)
 }
@@ -74,7 +76,7 @@ func (s *SqliteAuthorityRepository) Update(
 	// TODO: make implementation sqlite update
 
 	return entity.Authority{}, domain.NewAppError(
-		domain.ErrInternal,  
+		domain.ErrInternal,
 		"Not implemented yet",
 	)
 }
@@ -85,10 +87,9 @@ func (s *SqliteAuthorityRepository) DeleteByID(
 	// TODO: make implementation sqlite delete
 
 	return domain.NewAppError(
-		domain.ErrInternal,  
+		domain.ErrInternal,
 		"Not implemented yet",
 	)
 }
 
-// =========== UTIL ===========
-
+// =============================== UTIL ===============================

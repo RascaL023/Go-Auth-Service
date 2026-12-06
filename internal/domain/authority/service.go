@@ -49,7 +49,7 @@ func (s *Service) Create(
 	ctx context.Context,
 	entity Authority,
 ) (Authority, error) {
-	if err := s.throwIfNameExist(entity.Name); err != nil {
+	if err := s.throwIfNameExist(ctx, entity.Name); err != nil {
 		return Authority{}, err
 	}
 
@@ -72,7 +72,7 @@ func (s *Service) Update(
 	}
 
 	if existing.Name != entity.Name {
-		if err := s.throwIfNameExist(entity.Name); err != nil {
+		if err := s.throwIfNameExist(ctx, entity.Name); err != nil {
 			return Authority{}, err
 		}
 	}
@@ -103,8 +103,8 @@ func (s *Service) DeleteByID(
 
 // ========== UTIL ==========
 
-func (s *Service) throwIfNameExist(name string) error {
-	exist, err := s.repo.ExistByName(name)
+func (s *Service) throwIfNameExist(ctx context.Context, name string) error {
+	exist, err := s.repo.ExistByName(ctx, name)
 	if err != nil {
 		return err
 	}

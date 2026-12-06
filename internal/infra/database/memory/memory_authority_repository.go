@@ -42,7 +42,7 @@ func (m *MemoryAuthorityRepository) FindByID(
 		)
 	}
 
-	return *data, nil
+	return deepCopy(data), nil
 }
 
 func (m *MemoryAuthorityRepository) FindByIDs(
@@ -62,13 +62,16 @@ func (m *MemoryAuthorityRepository) FindByIDs(
 			)
 		}
 
-		datas = append(datas, *data)
+		datas = append(datas, deepCopy(data))
 	}
 
 	return datas, nil
 }
 
-func (m *MemoryAuthorityRepository) ExistByName(authorityName string) (bool, error) {
+func (m *MemoryAuthorityRepository) ExistByName(
+	_ context.Context,
+	authorityName string,
+) (bool, error) {
 	m.mtx.RLock()
 	defer m.mtx.RUnlock()
 
@@ -157,24 +160,47 @@ func (m *MemoryAuthorityRepository) DeleteByID(
 // =============================== UTIL ===============================
 
 func (m *MemoryAuthorityRepository) save(data entity.Authority) entity.Authority {
-	m.db[data.ID] = &data
-	m.nameIndex[data.Name] = &data
-	return data
+	isolated := deepCopy(&data)
+	m.db[data.ID] = &isolated
+	m.nameIndex[data.Name] = &isolated
+
+	return deepCopy(&isolated)
+}
+
+func deepCopy(authority *entity.Authority) entity.Authority {
+	cloned := *authority
+
+	if authority.Description != nil {
+		description := *authority.Description
+		cloned.Description = &description
+	}
+
+	if authority.UpdatedAt != nil {
+		updatedAt := *authority.UpdatedAt
+		cloned.UpdatedAt = &updatedAt
+	}
+
+	return cloned
 }
 
 func (m *MemoryAuthorityRepository) build() error {
+	if m.db == nil {
+		m.db = make(map[int64]*entity.Authority, 0)
+	}
 	if len(m.db) == 0 {
 		return nil
 	}
 
+	isolatedDb := make(map[int64]*entity.Authority, len(m.db))
 	nameIdx := make(map[string]*entity.Authority, len(m.db))
 	var maxID int64
-	var i int64 = 0
-	for ; i < int64(len(m.db)); i++ {
-		data := m.db[i]
+	for _, data := range m.db {
 		if maxID < data.ID {
 			maxID = data.ID
 		}
+
+		isolated := deepCopy(data)
+		isolatedDb[data.ID] = &isolated
 
 		if _, exist := nameIdx[data.Name]; exist {
 			return domain.NewAppError(
@@ -183,10 +209,12 @@ func (m *MemoryAuthorityRepository) build() error {
 			)
 		}
 
-		nameIdx[data.Name] = data
+		nameIdx[data.Name] = &isolated
 	}
 
 	m.lastID = maxID + 1
+	m.db = isolatedDb
 	m.nameIndex = nameIdx
+
 	return nil
 }

@@ -7,37 +7,36 @@ import (
 )
 
 type Config struct {
-	Server		Server
-	Database	Database
+	Server   Server
+	Database Database
 }
 
 type Server struct {
-	Port		int
+	Port int
 }
 
 type Database struct {
-	Driver		string
-	Postgres 	Postgres
-	SQLite 		SQLite
+	Driver   string
+	Postgres Postgres
+	SQLite   SQLite
 }
 
 type Postgres struct {
-	Host     	string
-	Port     	int
-	Database 	string
-	User     	string
-	Password 	string
-	SSLMode  	string
+	Host     string
+	Port     int
+	Database string
+	User     string
+	Password string
+	SSLMode  string
 }
 
 type SQLite struct {
-	Path 		string
+	Path string
 }
-
 
 func (c Config) Validate() error {
 	switch strings.ToLower(c.Database.Driver) {
-	case "memory":
+	case "memory", "mockup":
 		return nil
 
 	case "sqlite":
@@ -45,7 +44,7 @@ func (c Config) Validate() error {
 			return errors.New("sqlite path is required")
 		}
 
-	case "postgres":
+	case "postgres", "postgre":
 		if c.Database.Postgres.Host == "" {
 			return errors.New("postgres host is required")
 		}

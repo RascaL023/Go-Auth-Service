@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"os"
 	"strconv"
 )
@@ -15,12 +16,17 @@ func env(key, fallback string) string {
 	return value
 }
 
-func envInt(key string, fallback int) (int, error) {
+func envInt(key string, fallback int) (result int, err error) {
 	value := os.Getenv(key)
 
 	if value == "" {
 		return fallback, nil
 	}
 
-	return strconv.Atoi(value)
+	result, err = strconv.Atoi(value)
+	if err != nil {
+		err = fmt.Errorf("parse %s: %w", key, err)
+	}
+
+	return
 }

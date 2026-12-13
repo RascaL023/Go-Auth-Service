@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"go-auth-service/internal/domain"
+	appHttp "go-auth-service/internal/transport/http"
 	"math"
 
 	"net/http"
@@ -43,14 +44,14 @@ func Respond(w http.ResponseWriter, status int, message string, data any, err er
 	switch {
 
 	// Handler/controller error
-	case errors.Is(err, ErrBadParam):
+	case errors.Is(err, appHttp.ErrBadParam):
 		writeError(w, http.StatusBadRequest, err.Error(), "BAD_REQUEST")
-	case errors.Is(err, ErrBadJSONBody):
+	case errors.Is(err, appHttp.ErrBadJSONBody):
 		writeError(w, http.StatusBadRequest, err.Error(), "BAD_REQUEST")
-	case errors.Is(err, ErrValidation):
-		fields, ok := ValidationFields(err)
+	case errors.Is(err, appHttp.ErrValidation):
+		fields, ok := appHttp.ValidationFields(err)
 		if !ok {
-			fields = []FieldError{{Field: "request", Message: "Request is invalid"}}
+			fields = []appHttp.FieldError{{Field: "request", Message: "Request is invalid"}}
 		}
 		writeValidationError(w, http.StatusBadRequest, "Validation failed", fields)
 

@@ -4,20 +4,22 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+
+	appHttp "go-auth-service/internal/transport/http"
 )
 
 func ParseID(rawID string) (int64, error) {
 	id, err := strconv.ParseInt(strings.TrimSpace(rawID), 10, 64)
 	if err != nil {
-		return 0, NewError(
-			ErrBadParam,
+		return 0, appHttp.NewError(
+			appHttp.ErrBadParam,
 			"Invalid ID",
 		)
 	}
 
 	if id <= 0 {
-		return 0, NewError(
-			ErrBadParam,
+		return 0, appHttp.NewError(
+			appHttp.ErrBadParam,
 			"ID must be greater than zero",
 		)
 	}
@@ -28,8 +30,8 @@ func ParseID(rawID string) (int64, error) {
 func Pagination(r *http.Request) (page int, size int, err error) {
 	page, err = strconv.Atoi(r.URL.Query().Get("page"))
 	if err != nil {
-		err = NewError(
-			ErrBadParam,
+		err = appHttp.NewError(
+			appHttp.ErrBadParam,
 			"Invalid page number",
 		)
 		return
@@ -37,8 +39,8 @@ func Pagination(r *http.Request) (page int, size int, err error) {
 
 	size, err = strconv.Atoi(r.URL.Query().Get("size"))
 	if err != nil {
-		err = NewError(
-			ErrBadParam,
+		err = appHttp.NewError(
+			appHttp.ErrBadParam,
 			"Invalid size number",
 		)
 		return

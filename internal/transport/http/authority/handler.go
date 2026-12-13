@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"go-auth-service/internal/domain/authority"
 	"go-auth-service/internal/transport/http/helper"
+	appHttp "go-auth-service/internal/transport/http"
 	"net/http"
 )
 
@@ -63,8 +64,8 @@ func (h *AuthorityHandler) Create(w http.ResponseWriter, r *http.Request) {
 func decode(r *http.Request, target any) error {
 	defer r.Body.Close()
 	if err := json.NewDecoder(r.Body).Decode(target); err != nil {
-		return helper.NewError(
-			helper.ErrBadJSONBody,
+		return appHttp.NewError(
+			appHttp.ErrBadJSONBody,
 			"JSON Body is invalid",
 		)
 	}

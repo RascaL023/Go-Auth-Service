@@ -43,7 +43,7 @@ func Load() (Config, error) {
 
 func wrapError(err error) error {
 	return fmt.Errorf(
-		"validate configuration: %w",
+		"load configuration: %w",
 		err,
 	)
 }

@@ -36,7 +36,7 @@ type SQLite struct {
 
 func (c Config) Validate() error {
 	switch strings.ToLower(c.Database.Driver) {
-	case "memory", "mockup":
+	case "memory":
 		return nil
 
 	case "sqlite":
@@ -44,7 +44,7 @@ func (c Config) Validate() error {
 			return errors.New("sqlite path is required")
 		}
 
-	case "postgres", "postgre":
+	case "postgres":
 		if c.Database.Postgres.Host == "" {
 			return errors.New("postgres host is required")
 		}

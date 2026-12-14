@@ -16,10 +16,10 @@ import (
 
 func ResolveAuthorityRepository(ctx context.Context, cfg config.Config) (authority.Repository, error) {
 	switch strings.ToLower(cfg.Database.Driver){
-	case "memory", "mockup":
+	case "memory":
 		return memory.New(make(map[int64]*authority.Authority))
 
-	case "postgre", "postgres":
+	case "postgres":
 		url := url.URL{
 			Scheme: cfg.Database.Driver,
 			Host: 	net.JoinHostPort(cfg.Database.Postgres.Host, strconv.Itoa(cfg.Database.Postgres.Port)),

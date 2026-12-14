@@ -22,25 +22,25 @@ func NewAuthorityHandler(service *authority.Service) (*AuthorityHandler) {
 func (h *AuthorityHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	id, err := helper.ParseID(r.PathValue("id"))
 	if err != nil {
-		helper.Respond(w, 400, err.Error(), nil, err)
+		helper.RespondError(w, err.Error(), nil, err)
 		return
 	}
 
 	entity, err := h.service.GetByID(r.Context(), id)
 	if err != nil {
-		helper.Respond(w, 400, err.Error(), nil, err)
+		helper.RespondError(w, err.Error(), nil, err)
 		return
 	}
 
 	result := ToAuthorityPublicResponse(entity)
-	helper.Respond(w, 200, "Authority successfully retrivied", result, nil)
+	helper.RespondSuccess(w, 200, "Authority successfully retrivied", result)
 }
 
 // =========== WRITE ===========
 func (h *AuthorityHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var request AuthorityAdminRequest
 	if err := decode(r, &request); err != nil {
-		helper.Respond(w, 400, err.Error(), nil, err)
+		helper.RespondError(w, err.Error(), nil, err)
 		return
 	}
 
@@ -51,12 +51,12 @@ func (h *AuthorityHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	saved, err := h.service.Create(r.Context(), entity)
 	if err != nil {
-		helper.Respond(w, 400, err.Error(), nil, err)
+		helper.RespondError(w, err.Error(), nil, err)
 		return
 	}
 
 	response := ToAuthorityAdminResponse(saved)
-	helper.Respond(w, 201, "Authority successfully created", response, nil)
+	helper.RespondSuccess(w, 201, "Authority successfully created", response)
 }
 
 

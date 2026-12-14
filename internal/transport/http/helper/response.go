@@ -34,13 +34,11 @@ type paginationMeta struct {
 	HasPrevPage bool `json:"hasPrevPage"`
 }
 
+func RespondSuccess(w http.ResponseWriter, status int, message string, data any) {
+	writeJSON(w, status, message, data)
+}
 
-func Respond(w http.ResponseWriter, status int, message string, data any, err error) {
-	if err == nil {
-		writeJSON(w, status, message, data)
-		return
-	}
-
+func RespondError(w http.ResponseWriter, message string, data any, err error) {
 	switch {
 
 	// Handler/controller error

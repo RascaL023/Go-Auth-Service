@@ -3,16 +3,16 @@ package authority
 import (
 	"encoding/json"
 	"go-auth-service/internal/domain/authority"
-	"go-auth-service/internal/transport/http/helper"
 	appHttp "go-auth-service/internal/transport/http"
+	"go-auth-service/internal/transport/http/helper"
 	"net/http"
 )
 
 type AuthorityHandler struct {
-	service	*authority.Service
+	service *authority.Service
 }
 
-func NewAuthorityHandler(service *authority.Service) (*AuthorityHandler) {
+func NewAuthorityHandler(service *authority.Service) *AuthorityHandler {
 	return &AuthorityHandler{
 		service: service,
 	}
@@ -45,7 +45,7 @@ func (h *AuthorityHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	entity := authority.Authority{
-		Name: request.Name,
+		Name:        request.Name,
 		Description: request.Description,
 	}
 
@@ -58,7 +58,6 @@ func (h *AuthorityHandler) Create(w http.ResponseWriter, r *http.Request) {
 	response := ToAuthorityAdminResponse(saved)
 	helper.RespondSuccess(w, 201, "Authority successfully created", response)
 }
-
 
 // =========== UTILS ===========
 func decode(r *http.Request, target any) error {

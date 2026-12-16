@@ -10,19 +10,19 @@ type FormattedUnixTime int64
 
 func ToAuthorityPublicResponse(a authority.Authority) AuthorityPublicResponse {
 	return AuthorityPublicResponse{
-		ID: a.ID,
+		ID:   a.ID,
 		Name: a.Name,
 	}
 }
 
 func ToAuthorityAdminResponse(a authority.Authority) AuthorityAdminResponse {
 	return AuthorityAdminResponse{
-		ID: a.ID,
+		ID:   a.ID,
 		Name: a.Name,
 
 		Description: a.Description,
-		CreatedAt: FormattedUnixTime(a.CreatedAt),
-		UpdatedAt: (*FormattedUnixTime)(a.UpdatedAt),
+		CreatedAt:   FormattedUnixTime(a.CreatedAt),
+		UpdatedAt:   (*FormattedUnixTime)(a.UpdatedAt),
 	}
 }
 

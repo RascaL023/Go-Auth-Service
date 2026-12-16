@@ -66,7 +66,6 @@ func RespondError(w http.ResponseWriter, message string, data any, err error) {
 	}
 }
 
-
 func writeJSON(w http.ResponseWriter, status int, message string, data any) {
 	writeResponse(w, status, envelope{
 		Success: true,

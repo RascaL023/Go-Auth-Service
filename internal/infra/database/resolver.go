@@ -15,32 +15,32 @@ import (
 )
 
 func ResolveAuthorityRepository(ctx context.Context, cfg config.Config) (authority.Repository, error) {
-	switch strings.ToLower(cfg.Database.Driver){
+	switch strings.ToLower(cfg.Database.Driver) {
 	case "memory":
 		return memory.New(make(map[int64]*authority.Authority))
 
 	case "postgres":
 		url := url.URL{
 			Scheme: cfg.Database.Driver,
-			Host: 	net.JoinHostPort(cfg.Database.Postgres.Host, strconv.Itoa(cfg.Database.Postgres.Port)),
-			Path: "/" + cfg.Database.Postgres.Database,
+			Host:   net.JoinHostPort(cfg.Database.Postgres.Host, strconv.Itoa(cfg.Database.Postgres.Port)),
+			Path:   "/" + cfg.Database.Postgres.Database,
 		}
 		pool, err := postgre.NewConnection(ctx, url.String())
 		if err != nil {
 			return nil, err
 		}
 
-		return  postgre.New(pool), nil
-	
+		return postgre.New(pool), nil
+
 	case "sqlite":
 		db, err := sqlite.NewConnection(ctx, cfg.Database.SQLite.Path)
 		if err != nil {
 			return nil, err
 		}
-		
+
 		return sqlite.New(db), nil
 
-	default: 
-		return  nil, fmt.Errorf("unknown database driver: %s", cfg.Database.Driver)
+	default:
+		return nil, fmt.Errorf("unknown database driver: %s", cfg.Database.Driver)
 	}
 }

@@ -10,7 +10,7 @@ import (
 func NewConnection(ctx context.Context, dbPathName string) (*sql.DB, error) {
 	db, err := sql.Open("sqlite", dbPathName)
 	if err != nil {
-		return  nil, err
+		return nil, err
 	}
 
 	if err := db.PingContext(ctx); err != nil {

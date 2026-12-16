@@ -9,7 +9,7 @@ import (
 func NewConnection(ctx context.Context, url string) (*pgxpool.Pool, error) {
 	pool, err := pgxpool.New(ctx, url)
 	if err != nil {
-		return  nil, err
+		return nil, err
 	}
 
 	if err := pool.Ping(ctx); err != nil {

@@ -5,33 +5,32 @@ import (
 )
 
 var (
-	ErrValidation 			= errors.New("validation error")
-	ErrBadJSONBody 			= errors.New("bad json body")
-	ErrBadParam 			= errors.New("bad parameter")
-	ErrUnauthorized 		= errors.New("unauthorized")
-	ErrForbidden 			= errors.New("forbidden")
+	ErrValidation   = errors.New("validation error")
+	ErrBadJSONBody  = errors.New("bad json body")
+	ErrBadParam     = errors.New("bad parameter")
+	ErrUnauthorized = errors.New("unauthorized")
+	ErrForbidden    = errors.New("forbidden")
 )
 
 type Error struct {
-    Message string
-    Cause   error
+	Message string
+	Cause   error
 }
 
 func (e *Error) Error() string {
-    return e.Message
+	return e.Message
 }
 
 func (e *Error) Unwrap() error {
-    return e.Cause
+	return e.Cause
 }
 
 func NewError(cause error, message string) error {
-    return &Error{
-        Cause:   cause,
-        Message: message,
-    }
+	return &Error{
+		Cause:   cause,
+		Message: message,
+	}
 }
-
 
 type FieldError struct {
 	Field   string `json:"field"`

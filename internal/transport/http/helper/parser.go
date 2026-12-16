@@ -46,9 +46,15 @@ func Pagination(r *http.Request) (page int, size int, err error) {
 		return
 	}
 
-	if page <= 0 { page = 1 }
-	if size <= 0 { size = 10 }
-	if size > 100 { size = 100 }
+	if page <= 0 {
+		page = 1
+	}
+	if size <= 0 {
+		size = 10
+	}
+	if size > 100 {
+		size = 100
+	}
 
 	return
 }

@@ -36,7 +36,7 @@ func (m *MemoryAuthorityRepository) FindByID(
 	defer m.mtx.RUnlock()
 	data, ok := m.db[id]
 	if !ok {
-		return entity.Authority{}, domain.NewAppError(
+		return entity.Authority{}, domain.NewDomainError(
 			domain.ErrNotFound,
 			fmt.Sprintf("Cannot found authority with ID: %d", id),
 		)
@@ -56,7 +56,7 @@ func (m *MemoryAuthorityRepository) FindByIDs(
 	for _, id := range ids {
 		data, ok := m.db[id]
 		if !ok {
-			return nil, domain.NewAppError(
+			return nil, domain.NewDomainError(
 				domain.ErrNotFound,
 				fmt.Sprintf("Cannot found authority with ID: %d", id),
 			)
@@ -89,7 +89,7 @@ func (m *MemoryAuthorityRepository) Create(
 	defer m.mtx.Unlock()
 
 	if _, exist := m.nameIndex[authority.Name]; exist {
-		return entity.Authority{}, domain.NewAppError(
+		return entity.Authority{}, domain.NewDomainError(
 			domain.ErrDuplicate,
 			fmt.Sprintf("Authority with name %s already exist", authority.Name),
 		)
@@ -111,7 +111,7 @@ func (m *MemoryAuthorityRepository) Update(
 
 	old, exists := m.db[authority.ID]
 	if !exists {
-		return entity.Authority{}, domain.NewAppError(
+		return entity.Authority{}, domain.NewDomainError(
 			domain.ErrNotFound,
 			fmt.Sprintf(
 				"Authority with ID %d doesn't exist",
@@ -122,7 +122,7 @@ func (m *MemoryAuthorityRepository) Update(
 
 	if old.Name != authority.Name {
 		if _, exists := m.nameIndex[authority.Name]; exists {
-			return entity.Authority{}, domain.NewAppError(
+			return entity.Authority{}, domain.NewDomainError(
 				domain.ErrDuplicate,
 				fmt.Sprintf(
 					"Authority with name %s already exist",
@@ -151,7 +151,7 @@ func (m *MemoryAuthorityRepository) DeleteByID(
 		return nil
 	}
 
-	return domain.NewAppError(
+	return domain.NewDomainError(
 		domain.ErrNotFound,
 		fmt.Sprintf("Cannot find authority with ID %d", id),
 	)
@@ -203,7 +203,7 @@ func (m *MemoryAuthorityRepository) build() error {
 		isolatedDb[data.ID] = &isolated
 
 		if _, exist := nameIdx[data.Name]; exist {
-			return domain.NewAppError(
+			return domain.NewDomainError(
 				domain.ErrDuplicate,
 				"Name is unique, failed to build authorityRepo",
 			)

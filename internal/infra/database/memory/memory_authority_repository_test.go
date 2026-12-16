@@ -88,12 +88,12 @@ func TestMemoryAuthorityRepository_Create(t *testing.T) {
 			ctx, authority.Authority{Name: authorityName},
 		)
 
-		var appErr *domain.AppError
-		if !errors.As(err, &appErr) {
-			t.Fatalf("expected AppError, got %T", err)
+		var domainError *domain.DomainError
+		if !errors.As(err, &domainError) {
+			t.Fatalf("expected DomainError, got %T", err)
 		}
 
-		if appErr.Cause != domain.ErrDuplicate {
+		if domainError.Cause != domain.ErrDuplicate {
 			t.Errorf("expected error duplicate, got %T", err)
 		}
 	})
@@ -149,13 +149,13 @@ func TestMemoryAuthorityRepository_FindByID(t *testing.T) {
 			t.Fatal("expected error for non-existent ID, got nil")
 		}
 
-		var appErr *domain.AppError
-		if !errors.As(err, &appErr) {
-			t.Fatalf("expected AppError, got %T", err)
+		var domainError *domain.DomainError
+		if !errors.As(err, &domainError) {
+			t.Fatalf("expected DomainError, got %T", err)
 		}
 
-		if appErr.Cause != domain.ErrNotFound {
-			t.Errorf("expected ErrNotFound, got %v", appErr.Cause)
+		if domainError.Cause != domain.ErrNotFound {
+			t.Errorf("expected ErrNotFound, got %v", domainError.Cause)
 		}
 	})
 
@@ -216,13 +216,13 @@ func TestMemoryAuthorityRepository_FindByIDs(t *testing.T) {
 			t.Fatal("expected error for missing ID, got nil")
 		}
 
-		var appErr *domain.AppError
-		if !errors.As(err, &appErr) {
-			t.Fatalf("expected AppError, got %T", err)
+		var domainError *domain.DomainError
+		if !errors.As(err, &domainError) {
+			t.Fatalf("expected DomainError, got %T", err)
 		}
 
-		if appErr.Cause != domain.ErrNotFound {
-			t.Errorf("expected ErrNotFound, got %v", appErr.Cause)
+		if domainError.Cause != domain.ErrNotFound {
+			t.Errorf("expected ErrNotFound, got %v", domainError.Cause)
 		}
 	})
 
@@ -316,13 +316,13 @@ func TestMemoryAuthorityRepository_Update(t *testing.T) {
 			t.Fatal("expected error for non-existent ID, got nil")
 		}
 
-		var appErr *domain.AppError
-		if !errors.As(err, &appErr) {
-			t.Fatalf("expected AppError, got %T", err)
+		var domainError *domain.DomainError
+		if !errors.As(err, &domainError) {
+			t.Fatalf("expected DomainError, got %T", err)
 		}
 
-		if appErr.Cause != domain.ErrNotFound {
-			t.Errorf("expected ErrNotFound, got %v", appErr.Cause)
+		if domainError.Cause != domain.ErrNotFound {
+			t.Errorf("expected ErrNotFound, got %v", domainError.Cause)
 		}
 	})
 
@@ -388,13 +388,13 @@ func TestMemoryAuthorityRepository_Update(t *testing.T) {
 			t.Fatal("expected error for duplicate name, got nil")
 		}
 
-		var appErr *domain.AppError
-		if !errors.As(err, &appErr) {
-			t.Fatalf("expected AppError, got %T", err)
+		var domainError *domain.DomainError
+		if !errors.As(err, &domainError) {
+			t.Fatalf("expected DomainError, got %T", err)
 		}
 
-		if appErr.Cause != domain.ErrDuplicate {
-			t.Errorf("expected ErrDuplicate, got %v", appErr.Cause)
+		if domainError.Cause != domain.ErrDuplicate {
+			t.Errorf("expected ErrDuplicate, got %v", domainError.Cause)
 		}
 	})
 
@@ -488,13 +488,13 @@ func TestMemoryAuthorityRepository_DeleteByID(t *testing.T) {
 			t.Fatal("expected error for non-existent ID, got nil")
 		}
 
-		var appErr *domain.AppError
-		if !errors.As(err, &appErr) {
-			t.Fatalf("expected AppError, got %T", err)
+		var domainError *domain.DomainError
+		if !errors.As(err, &domainError) {
+			t.Fatalf("expected DomainError, got %T", err)
 		}
 
-		if appErr.Cause != domain.ErrNotFound {
-			t.Errorf("expected ErrNotFound, got %v", appErr.Cause)
+		if domainError.Cause != domain.ErrNotFound {
+			t.Errorf("expected ErrNotFound, got %v", domainError.Cause)
 		}
 	})
 
@@ -512,13 +512,13 @@ func TestMemoryAuthorityRepository_DeleteByID(t *testing.T) {
 			t.Fatal("expected error when finding deleted authority, got nil")
 		}
 
-		var appErr *domain.AppError
-		if !errors.As(err, &appErr) {
-			t.Fatalf("expected AppError, got %T", err)
+		var domainError *domain.DomainError
+		if !errors.As(err, &domainError) {
+			t.Fatalf("expected DomainError, got %T", err)
 		}
 
-		if appErr.Cause != domain.ErrNotFound {
-			t.Errorf("expected ErrNotFound, got %v", appErr.Cause)
+		if domainError.Cause != domain.ErrNotFound {
+			t.Errorf("expected ErrNotFound, got %v", domainError.Cause)
 		}
 	})
 

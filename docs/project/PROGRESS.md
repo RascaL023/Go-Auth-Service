@@ -49,7 +49,7 @@ Need to added first.
         - [ ] Add test file
     - [ ] Make DDL/Migrations structure
 
-- Service
+- Service (Need improvement)
     - [x] Add GetByID method.
     - [x] Add GetByIDs method.
     - [x] Add Create method.
@@ -69,10 +69,10 @@ Need to added first.
 This task is optionally, but recomended to be cleared,
 due to performance and cleaner code.
 
-- [ ] Consider returning copy for small data.
+- [x] Consider returning copy for small data.
     It's mainly http request - response, normally the object lifetime 
     is short. So why returning reference for that(used heap)? 
     It's add job for GC later.
-- [ ] Consider make handler for all error.
+- [x] Consider make handler for all error.
     Research about error that might causing panic.
     Location: handler.go:Pagination

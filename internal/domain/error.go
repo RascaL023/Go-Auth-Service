@@ -9,21 +9,21 @@ var (
 	ErrInternal 			= errors.New("internal app error")
 )
 
-type AppError struct {
+type DomainError struct {
     Message string
     Cause   error
 }
 
-func (e *AppError) Error() string {
+func (e *DomainError) Error() string {
     return e.Message
 }
 
-func (e *AppError) Unwrap() error {
+func (e *DomainError) Unwrap() error {
     return e.Cause
 }
 
-func NewAppError(cause error, msg string) error {
-	return &AppError{
+func NewDomainError(cause error, msg string) error {
+	return &DomainError{
 		Cause: cause,
 		Message: msg,
 	}

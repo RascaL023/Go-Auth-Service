@@ -110,7 +110,7 @@ func (s *Service) throwIfNameExist(ctx context.Context, name string) error {
 	}
 
 	if exist {
-		return domain.NewAppError(
+		return domain.NewDomainError(
 			domain.ErrDuplicate,
 			fmt.Sprintf(
 				"Authority with name %s already exist, name must be unique",

@@ -25,7 +25,7 @@ func (s *SqliteAuthorityRepository) FindByID(
 ) (entity.Authority, error) {
 	// TODO: make implementation
 
-	return entity.Authority{}, domain.NewAppError(
+	return entity.Authority{}, domain.NewDomainError(
 		domain.ErrInternal,
 		"Not implemented yet",
 	)
@@ -37,7 +37,7 @@ func (s *SqliteAuthorityRepository) FindByIDs(
 ) ([]entity.Authority, error) {
 	// TODO: make implementation
 
-	return []entity.Authority{}, domain.NewAppError(
+	return []entity.Authority{}, domain.NewDomainError(
 		domain.ErrInternal,
 		"Not implemented yet",
 	)
@@ -48,7 +48,7 @@ func (s *SqliteAuthorityRepository) ExistByName(
 	authorityName string,
 ) (bool, error) {
 
-	return false, domain.NewAppError(
+	return false, domain.NewDomainError(
 		domain.ErrInternal,
 		"Not implemented yet",
 	)
@@ -63,7 +63,7 @@ func (s *SqliteAuthorityRepository) Create(
 ) (entity.Authority, error) {
 	// TODO: make implementation sqlite create
 
-	return entity.Authority{}, domain.NewAppError(
+	return entity.Authority{}, domain.NewDomainError(
 		domain.ErrInternal,
 		"Not implemented yet",
 	)
@@ -75,7 +75,7 @@ func (s *SqliteAuthorityRepository) Update(
 ) (entity.Authority, error) {
 	// TODO: make implementation sqlite update
 
-	return entity.Authority{}, domain.NewAppError(
+	return entity.Authority{}, domain.NewDomainError(
 		domain.ErrInternal,
 		"Not implemented yet",
 	)
@@ -86,7 +86,7 @@ func (s *SqliteAuthorityRepository) DeleteByID(
 ) error {
 	// TODO: make implementation sqlite delete
 
-	return domain.NewAppError(
+	return domain.NewDomainError(
 		domain.ErrInternal,
 		"Not implemented yet",
 	)

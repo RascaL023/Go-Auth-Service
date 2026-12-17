@@ -1,0 +1,41 @@
+package authority
+
+type CreateInput struct {
+	Name        string
+	Description *string
+}
+
+type UpdateInput struct {
+	ID          int64
+	Name        string
+	Description *string
+}
+
+type Output struct {
+	ID          int64
+	Name        string
+	Description *string
+
+	CreatedAt int64
+	UpdatedAt *int64
+}
+
+func toOutput(authority Authority) Output {
+	output := Output{
+		ID:        authority.ID,
+		Name:      authority.Name,
+		CreatedAt: authority.CreatedAt,
+	}
+
+	if authority.Description != nil {
+		description := *authority.Description
+		output.Description = &description
+	}
+
+	if authority.UpdatedAt != nil {
+		updatedAt := *authority.UpdatedAt
+		output.UpdatedAt = &updatedAt
+	}
+
+	return output
+}

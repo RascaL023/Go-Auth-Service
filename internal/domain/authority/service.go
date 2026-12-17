@@ -22,71 +22,87 @@ func NewService(repo Repository) *Service {
 func (s *Service) GetByID(
 	ctx context.Context,
 	id int64,
-) (Authority, error) {
+) (Output, error) {
 	authority, err := s.repo.FindByID(ctx, id)
 	if err != nil {
-		return Authority{}, err
+		return Output{}, err
 	}
 
-	return authority, nil
+	return toOutput(authority), nil
 }
 
 func (s *Service) GetByIDs(
 	ctx context.Context,
 	ids []int64,
-) ([]Authority, error) {
+) ([]Output, error) {
 	authorities, err := s.repo.FindByIDs(ctx, ids)
 	if err != nil {
-		return []Authority{}, err
+		return []Output{}, err
 	}
 
-	return authorities, nil
+	if authorities == nil {
+		return nil, nil
+	}
+
+	outputs := make([]Output, 0, len(authorities))
+	for _, authority := range authorities {
+		outputs = append(outputs, toOutput(authority))
+	}
+
+	return outputs, nil
 }
 
 // ============================== WRITE ==============================
 
 func (s *Service) Create(
 	ctx context.Context,
-	entity Authority,
-) (Authority, error) {
-	if err := s.throwIfNameExist(ctx, entity.Name); err != nil {
-		return Authority{}, err
+	input CreateInput,
+) (Output, error) {
+	if err := s.throwIfNameExist(ctx, input.Name); err != nil {
+		return Output{}, err
 	}
 
-	entity.CreatedAt = time.Now().Unix()
-	authority, err := s.repo.Create(ctx, entity)
+	authority := Authority{
+		Name:        input.Name,
+		Description: input.Description,
+		CreatedAt:   time.Now().Unix(),
+	}
+
+	created, err := s.repo.Create(ctx, authority)
 	if err != nil {
-		return Authority{}, err
+		return Output{}, err
 	}
 
-	return authority, nil
+	return toOutput(created), nil
 }
 
 func (s *Service) Update(
 	ctx context.Context,
-	entity Authority,
-) (Authority, error) {
-	existing, err := s.repo.FindByID(ctx, entity.ID)
+	input UpdateInput,
+) (Output, error) {
+	existing, err := s.repo.FindByID(ctx, input.ID)
 	if err != nil {
-		return Authority{}, err
+		return Output{}, err
 	}
 
-	if existing.Name != entity.Name {
-		if err := s.throwIfNameExist(ctx, entity.Name); err != nil {
-			return Authority{}, err
+	if existing.Name != input.Name {
+		if err := s.throwIfNameExist(ctx, input.Name); err != nil {
+			return Output{}, err
 		}
 	}
 
 	now := time.Now().Unix()
-	entity.UpdatedAt = &now
-	entity.CreatedAt = existing.CreatedAt
+	updated := existing
+	updated.Name = input.Name
+	updated.Description = input.Description
+	updated.UpdatedAt = &now
 
-	updated, err := s.repo.Update(ctx, entity)
+	saved, err := s.repo.Update(ctx, updated)
 	if err != nil {
-		return Authority{}, err
+		return Output{}, err
 	}
 
-	return updated, nil
+	return toOutput(saved), nil
 }
 
 func (s *Service) DeleteByID(

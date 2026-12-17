@@ -26,13 +26,13 @@ func (h *AuthorityHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	entity, err := h.service.GetByID(r.Context(), id)
+	output, err := h.service.GetByID(r.Context(), id)
 	if err != nil {
 		helper.RespondError(w, err.Error(), nil, err)
 		return
 	}
 
-	result := ToAuthorityPublicResponse(entity)
+	result := ToAuthorityPublicResponse(output)
 	helper.RespondSuccess(w, 200, "Authority successfully retrivied", result)
 }
 
@@ -44,12 +44,12 @@ func (h *AuthorityHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	entity := authority.Authority{
+	input := authority.CreateInput{
 		Name:        request.Name,
 		Description: request.Description,
 	}
 
-	saved, err := h.service.Create(r.Context(), entity)
+	saved, err := h.service.Create(r.Context(), input)
 	if err != nil {
 		helper.RespondError(w, err.Error(), nil, err)
 		return

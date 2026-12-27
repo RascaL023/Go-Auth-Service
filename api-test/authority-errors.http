@@ -1,0 +1,112 @@
+### Get unknown authority, expected 404 NOT_FOUND
+GET {{baseUrl}}/authorities/999999
+
+### Get invalid ID, expected 400 BAD_REQUEST
+GET {{baseUrl}}/authorities/not-a-number
+
+
+### Create duplicate name, expected 409 DUPLICATE_ENTRY
+POST {{baseUrl}}/authorities
+Content-Type: application/json
+
+{
+    "name": "Billing",
+    "description": "Duplicate attempt"
+}
+
+### Create missing name, expected 400 VALIDATION_ERROR
+POST {{baseUrl}}/authorities
+Content-Type: application/json
+
+{}
+
+### Create whitespace-only name, expected 400 VALIDATION_ERROR
+POST {{baseUrl}}/authorities
+Content-Type: application/json
+
+{
+    "name": "   "
+}
+
+### Create unknown JSON field, expected 400 BAD_REQUEST
+POST {{baseUrl}}/authorities
+Content-Type: application/json
+
+{
+    "name": "Unknown Field",
+    "extra": true
+}
+
+### Create malformed JSON, expected 400 BAD_REQUEST
+POST {{baseUrl}}/authorities
+Content-Type: application/json
+
+{
+    "name": "Broken",
+}
+
+
+### Update missing name, expected 400 VALIDATION_ERROR
+PUT {{baseUrl}}/authorities/1
+Content-Type: application/json
+
+{
+    "description": "Missing name"
+}
+
+### Update to duplicate name, expected 409 DUPLICATE_ENTRY
+PUT {{baseUrl}}/authorities/1
+Content-Type: application/json
+
+{
+    "name": "Billing",
+    "description": "Duplicate attempt"
+}
+
+### Update unknown ID, expected 404 NOT_FOUND
+PUT {{baseUrl}}/authorities/999999
+Content-Type: application/json
+
+{
+    "name": "Ghost",
+    "description": "Does not exist"
+}
+
+
+### Patch empty object, expected 400 VALIDATION_ERROR
+PATCH {{baseUrl}}/authorities/1
+Content-Type: application/json
+
+{}
+
+### Patch null name, expected 400 VALIDATION_ERROR
+PATCH {{baseUrl}}/authorities/1
+Content-Type: application/json
+
+{
+    "name": null
+}
+
+### Patch whitespace-only name, expected 400 VALIDATION_ERROR
+PATCH {{baseUrl}}/authorities/1
+Content-Type: application/json
+
+{
+    "name": "   "
+}
+
+### Patch to duplicate name, expected 409 DUPLICATE_ENTRY
+PATCH {{baseUrl}}/authorities/1
+Content-Type: application/json
+
+{
+    "name": "Billing"
+}
+
+### Patch unknown ID, expected 404 NOT_FOUND
+PATCH {{baseUrl}}/authorities/999999
+Content-Type: application/json
+
+{
+    "description": "Does not exist"
+}

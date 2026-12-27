@@ -1,14 +1,73 @@
-##### READ
-### GET by ID
-GET {{baseUrl}}/authorities/1
-
-
-##### WRITE
-### Create
+### Create authority with description, expected 201
 POST {{baseUrl}}/authorities
 Content-Type: application/json
 
 {
-    "name": "Test",
-    "description": "It's work?"
+    "name": "Test Authority",
+    "description": "Original description"
+}
+
+### Create authority without description (description null), expected 201
+POST {{baseUrl}}/authorities
+Content-Type: application/json
+
+{
+    "name": "Billing"
+}
+
+
+### Get authority by ID (public response: id and name only), expected 200
+GET {{baseUrl}}/authorities/1
+
+
+### Update authority with full body, expected 200
+PUT {{baseUrl}}/authorities/1
+Content-Type: application/json
+
+{
+    "name": "Test Authority Updated",
+    "description": "Updated via PUT"
+}
+
+### Update without description (replace-all, description cleared), expected 200
+PUT {{baseUrl}}/authorities/1
+Content-Type: application/json
+
+{
+    "name": "Test Authority Updated 2"
+}
+
+### Update full body again (restore description), expected 200
+PUT {{baseUrl}}/authorities/1
+Content-Type: application/json
+
+{
+    "name": "Test Authority Final",
+    "description": "Final description"
+}
+
+
+### Patch name only (keeps description), expected 200
+PATCH {{baseUrl}}/authorities/1
+Content-Type: application/json
+
+{
+    "name": "Test Authority Patched"
+}
+
+### Patch description null (clears description), expected 200
+PATCH {{baseUrl}}/authorities/1
+Content-Type: application/json
+
+{
+    "description": null
+}
+
+### Patch both fields, expected 200
+PATCH {{baseUrl}}/authorities/1
+Content-Type: application/json
+
+{
+    "name": "Test Authority Done",
+    "description": "Done description"
 }

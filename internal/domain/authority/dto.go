@@ -11,6 +11,19 @@ type UpdateInput struct {
 	Description *string
 }
 
+type PatchInput struct {
+	ID          int64
+	Name        PatchField
+	Description PatchField
+}
+
+// Tri-state for an optional string.
+// It carries no JSON tags so the domain stays serialization-free.
+type PatchField struct {
+	Value *string
+	Set   bool
+}
+
 type Output struct {
 	ID          int64
 	Name        string

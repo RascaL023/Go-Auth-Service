@@ -10,6 +10,6 @@ type AuthorityAdminResponse struct {
 	Name        string  `json:"name"`
 	Description *string `json:"description"`
 
-	CreatedAt FormattedUnixTime  `json:"createdAt"`
-	UpdatedAt *FormattedUnixTime `json:"updatedAt"`
+	CreatedAt Timestamp  `json:"createdAt"`
+	UpdatedAt *Timestamp `json:"updatedAt"`
 }

@@ -1,12 +1,13 @@
 package authority
 
 import (
-	"go-auth-service/internal/domain/authority"
 	"strconv"
 	"time"
+
+	"go-auth-service/internal/domain/authority"
 )
 
-type FormattedUnixTime int64
+type Timestamp int64
 
 func ToAuthorityPublicResponse(a authority.Output) AuthorityPublicResponse {
 	return AuthorityPublicResponse{
@@ -21,14 +22,12 @@ func ToAuthorityAdminResponse(a authority.Output) AuthorityAdminResponse {
 		Name: a.Name,
 
 		Description: a.Description,
-		CreatedAt:   FormattedUnixTime(a.CreatedAt),
-		UpdatedAt:   (*FormattedUnixTime)(a.UpdatedAt),
+		CreatedAt:   Timestamp(a.CreatedAt),
+		UpdatedAt:   (*Timestamp)(a.UpdatedAt),
 	}
 }
 
-func (t FormattedUnixTime) MarshalJSON() ([]byte, error) {
-	// UTC based:
-	// formatted := time.Unix(int64(t), 0).UTC().Format("2006-01-02 15:04:05")
+func (t Timestamp) MarshalJSON() ([]byte, error) {
 	formatted := time.Unix(int64(t), 0).Format("2006-01-02 15:04:05")
 	return []byte(strconv.Quote(formatted)), nil
 }

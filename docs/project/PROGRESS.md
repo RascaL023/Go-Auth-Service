@@ -4,7 +4,7 @@ This document is showing current project status and it's plan.
 ---
 
 ## Current Main Objectives
-- [ ] Implemented authority domain.
+- [p] Implemented authority domain.
 - [ ] Implemented role domain.
 - [ ] Implemented user_auth domain.
 
@@ -22,46 +22,34 @@ Need to added first.
 - [x] Config and it's loader.
 
 ### Authority domain
-- [x] Add domain error.
-- [x] Entity
+Status: 🟡 1/3 drivers — entity, Memory repository, service and 4/6 HTTP routes are complete.
 
-- Repository
-    - Memory
-        - [x] Implement GetByID method.
-        - [x] Implement GetByIDs method.
-        - [x] Implement Create method.
-        - [x] Implement Update method.
-        - [x] Implement DeleteByID method.
-        - [x] Add test file
-    - Postgres
-        - [ ] Implement GetByID method.
-        - [ ] Implement GetByIDs method.
-        - [ ] Implement Create method.
-        - [ ] Implement Update method.
-        - [ ] Implement DeleteByID method.
-        - [ ] Add test file
-    - Sqlite
-        - [ ] Implement GetByID method.
-        - [ ] Implement GetByIDs method.
-        - [ ] Implement Create method.
-        - [ ] Implement Update method.
-        - [ ] Implement DeleteByID method.
-        - [ ] Add test file
-    - [ ] Make DDL/Migrations structure
+#### Repository ✅Memory only — 6/6 methods with tests. Postgres/Sqlite and DDL/migrations are not started.
 
-- Service (Need improvement)
-    - [x] Add GetByID method.
-    - [x] Add GetByIDs method.
-    - [x] Add Create method.
-    - [x] Add Update method.
-    - [x] Add DeleteByID method.
+| Method | Memory | Postgres | Sqlite |
+|--------|--------|----------|--------|
+| FindByID | ✅ | ❌ | ❌ |
+| FindByIDs | ✅ | ❌ | ❌ |
+| ExistByName | ✅ | ❌ | ❌ |
+| Create | ✅ | ❌ | ❌ |
+| Update | ✅ | ❌ | ❌ |
+| DeleteByID | ✅ | ❌ | ❌ |
 
-- HTTP Handler
-    - [x] Add GetByID method.
-    - [ ] Add GetByIDs method.
-    - [x] Add Create method.
-    - [ ] Add Update method.
-    - [ ] Add DeleteByID method.
+#### Service
+- [x] GetByID.
+- [x] GetByIDs (Questioned pattern)
+- [x] Create.
+- [x] ReplaceAll.
+- [x] ApplyPatch.
+- [x] DeleteByID.
+
+#### HTTP Handler
+- [x] GetByID.
+- [ ] GetByIDs.
+- [x] Create.
+- [x] Replace.
+- [x] Patch.
+- [ ] DeleteByID.
 
 ---
 

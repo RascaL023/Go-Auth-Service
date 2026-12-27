@@ -46,12 +46,14 @@ func RespondError(w http.ResponseWriter, message string, data any, err error) {
 		writeError(w, http.StatusBadRequest, err.Error(), "BAD_REQUEST")
 	case errors.Is(err, appHttp.ErrBadJSONBody):
 		writeError(w, http.StatusBadRequest, err.Error(), "BAD_REQUEST")
-	case errors.Is(err, appHttp.ErrValidation):
-		fields, ok := appHttp.ValidationFields(err)
+	case errors.Is(err, appHttp.ErrPayloadTooLarge):
+		writeError(w, http.StatusRequestEntityTooLarge, err.Error(), "PAYLOAD_TOO_LARGE")
+	case errors.Is(err, domain.ErrInvalid):
+		fields, ok := domain.ValidationFields(err)
 		if !ok {
-			fields = []appHttp.FieldError{{Field: "request", Message: "Request is invalid"}}
+			fields = []domain.FieldError{{Field: "request", Message: "Request is invalid"}}
 		}
-		writeValidationError(w, http.StatusBadRequest, "Validation failed", fields)
+		writeValidationError(w, http.StatusBadRequest, "Validation failed", toHTTPFieldErrors(fields))
 
 	// Domain/service error
 	case errors.Is(err, domain.ErrConflict):
@@ -64,6 +66,22 @@ func RespondError(w http.ResponseWriter, message string, data any, err error) {
 	default:
 		writeError(w, http.StatusInternalServerError, "Internal server error", "INTERNAL_SERVER_ERROR")
 	}
+}
+
+// toHTTPFieldErrors maps domain field errors to the wire representation. The
+// json tags live on the transport type only, so the domain stays serialization
+// free.
+func toHTTPFieldErrors(fields []domain.FieldError) []appHttp.FieldError {
+	if fields == nil {
+		return nil
+	}
+
+	mapped := make([]appHttp.FieldError, len(fields))
+	for i, field := range fields {
+		mapped[i] = appHttp.FieldError{Field: field.Field, Message: field.Message}
+	}
+
+	return mapped
 }
 
 func writeJSON(w http.ResponseWriter, status int, message string, data any) {
@@ -86,10 +104,11 @@ func writePage(w http.ResponseWriter, status int, message string, data any, page
 
 func writeValidationError(w http.ResponseWriter, status int, message string, errors any) {
 	writeResponse(w, status, envelope{
-		Success: false,
-		Message: message,
-		Errors:  errors,
-		Meta:    newMeta(nil),
+		Success:   false,
+		Message:   message,
+		Errors:    errors,
+		ErrorCode: "VALIDATION_ERROR",
+		Meta:      newMeta(nil),
 	})
 }
 

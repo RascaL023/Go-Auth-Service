@@ -17,6 +17,8 @@ func NewService(repo Repository) *Service {
 	}
 }
 
+const EMPTY_PATCH_FIELD_TEXT = "request"
+
 // ============================== READ ==============================
 
 func (s *Service) GetByID(
@@ -58,25 +60,26 @@ func (s *Service) Create(
 	ctx context.Context,
 	input CreateInput,
 ) (Output, error) {
-	if err := s.throwIfNameExist(ctx, input.Name); err != nil {
-		return Output{}, err
-	}
-
-	authority := Authority{
-		Name:        input.Name,
-		Description: input.Description,
-		CreatedAt:   time.Now().Unix(),
-	}
-
-	created, err := s.repo.Create(ctx, authority)
+	created, err := NewAuthority(input.Name, input.Description)
 	if err != nil {
 		return Output{}, err
 	}
 
-	return toOutput(created), nil
+	if err := s.ensureNameAvailable(ctx, created.Name); err != nil {
+		return Output{}, err
+	}
+
+	created.CreatedAt = time.Now().Unix()
+
+	saved, err := s.repo.Create(ctx, created)
+	if err != nil {
+		return Output{}, err
+	}
+
+	return toOutput(saved), nil
 }
 
-func (s *Service) Update(
+func (s *Service) ReplaceAll(
 	ctx context.Context,
 	input UpdateInput,
 ) (Output, error) {
@@ -85,17 +88,58 @@ func (s *Service) Update(
 		return Output{}, err
 	}
 
-	if existing.Name != input.Name {
-		if err := s.throwIfNameExist(ctx, input.Name); err != nil {
+	updated, err := existing.ReplaceAll(input.Name, input.Description)
+	if err != nil {
+		return Output{}, err
+	}
+
+	return s.persistUpdate(ctx, existing, updated)
+}
+
+func (s *Service) ApplyPatch(
+	ctx context.Context,
+	input PatchInput,
+) (Output, error) {
+	if !input.Name.Set && !input.Description.Set {
+		return Output{}, domain.NewValidationError(
+			domain.FieldError{
+				Field:   EMPTY_PATCH_FIELD_TEXT,
+				Message: "at least one field must be provided",
+			},
+		)
+	}
+
+	existing, err := s.repo.FindByID(ctx, input.ID)
+	if err != nil {
+		return Output{}, err
+	}
+
+	updated, err := existing.ApplyPatch(input.Name, input.Description)
+	if err != nil {
+		return Output{}, err
+	}
+
+	return s.persistUpdate(ctx, existing, updated)
+}
+
+func (s *Service) DeleteByID(ctx context.Context, id int64) error {
+	return s.repo.DeleteByID(ctx, id)
+}
+
+// ========== UTIL ==========
+
+// Single source of update validation so the rules can't drift apart.
+func (s *Service) persistUpdate(
+	ctx context.Context,
+	existing, updated Authority,
+) (Output, error) {
+	if updated.Name != existing.Name {
+		if err := s.ensureNameAvailable(ctx, updated.Name); err != nil {
 			return Output{}, err
 		}
 	}
 
-	now := time.Now().Unix()
-	updated := existing
-	updated.Name = input.Name
-	updated.Description = input.Description
-	updated.UpdatedAt = &now
+	updated.UpdatedAt = new(time.Now().Unix())
 
 	saved, err := s.repo.Update(ctx, updated)
 	if err != nil {
@@ -105,21 +149,7 @@ func (s *Service) Update(
 	return toOutput(saved), nil
 }
 
-func (s *Service) DeleteByID(
-	ctx context.Context,
-	id int64,
-) error {
-	err := s.repo.DeleteByID(ctx, id)
-	if err != nil {
-		return err
-	}
-
-	return nil
-}
-
-// ========== UTIL ==========
-
-func (s *Service) throwIfNameExist(ctx context.Context, name string) error {
+func (s *Service) ensureNameAvailable(ctx context.Context, name string) error {
 	exist, err := s.repo.ExistByName(ctx, name)
 	if err != nil {
 		return err
@@ -128,10 +158,7 @@ func (s *Service) throwIfNameExist(ctx context.Context, name string) error {
 	if exist {
 		return domain.NewDomainError(
 			domain.ErrDuplicate,
-			fmt.Sprintf(
-				"Authority with name %s already exist, name must be unique",
-				name,
-			),
+			fmt.Sprintf("authority %q already exists", name),
 		)
 	}
 

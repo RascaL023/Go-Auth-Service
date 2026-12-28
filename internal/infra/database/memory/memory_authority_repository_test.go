@@ -8,10 +8,10 @@ import (
 	"testing"
 )
 
-func newTestAuthorityMemoryRepository(t *testing.T) (*MemoryAuthorityRepository, context.Context) {
+func newTestAuthorityMemoryRepository(t *testing.T) (*AuthorityRepository, context.Context) {
 	t.Helper()
 
-	repo, err := New(make(map[int64]*authority.Authority))
+	repo, err := NewAuthorityRepository(make(map[int64]*authority.Authority))
 	if err != nil {
 		t.Fatalf("failed to create authority repository: %v", err)
 	}

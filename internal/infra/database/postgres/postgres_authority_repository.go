@@ -1,4 +1,4 @@
-package postgre
+package postgres
 
 import (
 	"context"
@@ -8,19 +8,19 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-type PostgreAuthorityRepository struct {
+type AuthorityRepository struct {
 	pool *pgxpool.Pool
 }
 
-func New(pool *pgxpool.Pool) *PostgreAuthorityRepository {
-	return &PostgreAuthorityRepository{
+func New(pool *pgxpool.Pool) *AuthorityRepository {
+	return &AuthorityRepository{
 		pool: pool,
 	}
 }
 
 // =============================== READ ===============================
 
-func (p *PostgreAuthorityRepository) FindByID(
+func (r *AuthorityRepository) FindByID(
 	ctx context.Context,
 	id int64,
 ) (entity.Authority, error) {
@@ -32,7 +32,7 @@ func (p *PostgreAuthorityRepository) FindByID(
 	)
 }
 
-func (p *PostgreAuthorityRepository) FindByIDs(
+func (r *AuthorityRepository) FindByIDs(
 	ctx context.Context,
 	ids []int64,
 ) ([]entity.Authority, error) {
@@ -44,7 +44,7 @@ func (p *PostgreAuthorityRepository) FindByIDs(
 	)
 }
 
-func (p *PostgreAuthorityRepository) ExistsByName(
+func (r *AuthorityRepository) ExistsByName(
 	ctx context.Context,
 	authorityName string,
 ) (bool, error) {
@@ -57,7 +57,7 @@ func (p *PostgreAuthorityRepository) ExistsByName(
 
 // =============================== WRITE ===============================
 
-func (p *PostgreAuthorityRepository) Create(
+func (r *AuthorityRepository) Create(
 	ctx context.Context,
 	authority entity.Authority,
 ) (entity.Authority, error) {
@@ -69,7 +69,7 @@ func (p *PostgreAuthorityRepository) Create(
 	)
 }
 
-func (p *PostgreAuthorityRepository) Update(
+func (r *AuthorityRepository) Update(
 	ctx context.Context,
 	authority entity.Authority,
 ) (entity.Authority, error) {
@@ -80,7 +80,7 @@ func (p *PostgreAuthorityRepository) Update(
 		"Not implemented yet",
 	)
 }
-func (p *PostgreAuthorityRepository) DeleteByID(
+func (r *AuthorityRepository) DeleteByID(
 	ctx context.Context,
 	id int64,
 ) error {

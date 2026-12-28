@@ -11,8 +11,9 @@ import (
 	"go-auth-service/internal/infra/database/memory"
 )
 
+// TODO: find new pattern for cleaner architecture
 type fixture struct {
-	repo *memory.MemoryAuthorityRepository
+	repo *memory.AuthorityRepository
 	svc  *domainAuthority.Service
 	ctx  context.Context
 }
@@ -20,7 +21,7 @@ type fixture struct {
 func newFixture(t *testing.T) *fixture {
 	t.Helper()
 
-	repo, err := memory.New(map[int64]*domainAuthority.Authority{})
+	repo, err := memory.NewAuthorityRepository(map[int64]*domainAuthority.Authority{})
 	if err != nil {
 		t.Fatalf("failed to create memory repository: %v", err)
 	}

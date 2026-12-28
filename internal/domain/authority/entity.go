@@ -56,8 +56,6 @@ func (a Authority) Patch(name, description PatchField) (Authority, error) {
 	return a.withValidated(nextName, nextDescription)
 }
 
-// with returns a copy of the authority with name and description replaced,
-// validating the new values first.
 func (a Authority) withValidated(name string, description *string) (Authority, error) {
 	validated, err := normalizeAndValidate(name, description)
 	if err != nil {

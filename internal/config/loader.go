@@ -3,12 +3,12 @@ package config
 import "fmt"
 
 func Load() (Config, error) {
-	appPort, err := envInt("APP_PORT", 8080)
+	appPort, err := envIntOrDefault("APP_PORT", 8080)
 	if err != nil {
 		return Config{}, wrapError(err)
 	}
 
-	dbPort, err := envInt("DB_POSTGRES_PORT", 5432)
+	dbPort, err := envIntOrDefault("DB_POSTGRES_PORT", 5432)
 	if err != nil {
 		return Config{}, wrapError(err)
 	}
@@ -19,17 +19,17 @@ func Load() (Config, error) {
 		},
 
 		Database: Database{
-			Driver: env("DB_DRIVER", ""),
+			Driver: envOrDefault("DB_DRIVER", ""),
 			Postgres: Postgres{
-				Host:     env("DB_POSTGRES_HOST", "localhost"),
+				Host:     envOrDefault("DB_POSTGRES_HOST", "localhost"),
 				Port:     dbPort,
-				Database: env("DB_POSTGRES_DATABASE", ""),
-				User:     env("DB_POSTGRES_USER", ""),
-				Password: env("DB_POSTGRES_PASSWORD", ""),
-				SSLMode:  env("DB_POSTGRES_SSLMODE", "disable"),
+				Database: envOrDefault("DB_POSTGRES_DATABASE", ""),
+				User:     envOrDefault("DB_POSTGRES_USER", ""),
+				Password: envOrDefault("DB_POSTGRES_PASSWORD", ""),
+				SSLMode:  envOrDefault("DB_POSTGRES_SSLMODE", "disable"),
 			},
 			SQLite: SQLite{
-				Path: env("DB_SQLITE_PATH", ""),
+				Path: envOrDefault("DB_SQLITE_PATH", ""),
 			},
 		},
 	}

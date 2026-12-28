@@ -6,7 +6,7 @@ import (
 	"strconv"
 )
 
-func env(key, fallback string) string {
+func envOrDefault(key, fallback string) string {
 	value := os.Getenv(key)
 
 	if value == "" {
@@ -16,7 +16,7 @@ func env(key, fallback string) string {
 	return value
 }
 
-func envInt(key string, fallback int) (result int, err error) {
+func envIntOrDefault(key string, fallback int) (result int, err error) {
 	value := os.Getenv(key)
 
 	if value == "" {

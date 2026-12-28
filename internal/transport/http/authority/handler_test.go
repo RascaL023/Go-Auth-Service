@@ -20,7 +20,7 @@ type api struct {
 func newAPI(t *testing.T) *api {
 	t.Helper()
 
-	repo, err := memory.New(map[int64]*domainAuthority.Authority{})
+	repo, err := memory.NewAuthorityRepository(map[int64]*domainAuthority.Authority{})
 	if err != nil {
 		t.Fatalf("failed to create memory repository: %v", err)
 	}

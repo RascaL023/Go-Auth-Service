@@ -7,19 +7,19 @@ import (
 	entity "go-auth-service/internal/domain/authority"
 )
 
-type SqliteAuthorityRepository struct {
+type AuthorityRepository struct {
 	DB *sql.DB
 }
 
-func New(db *sql.DB) *SqliteAuthorityRepository {
-	return &SqliteAuthorityRepository{
+func New(db *sql.DB) *AuthorityRepository {
+	return &AuthorityRepository{
 		DB: db,
 	}
 }
 
 // =============================== READ ===============================
 
-func (s *SqliteAuthorityRepository) FindByID(
+func (r *AuthorityRepository) FindByID(
 	ctx context.Context,
 	id int64,
 ) (entity.Authority, error) {
@@ -31,7 +31,7 @@ func (s *SqliteAuthorityRepository) FindByID(
 	)
 }
 
-func (s *SqliteAuthorityRepository) FindByIDs(
+func (r *AuthorityRepository) FindByIDs(
 	ctx context.Context,
 	ids []int64,
 ) ([]entity.Authority, error) {
@@ -43,7 +43,7 @@ func (s *SqliteAuthorityRepository) FindByIDs(
 	)
 }
 
-func (s *SqliteAuthorityRepository) ExistsByName(
+func (r *AuthorityRepository) ExistsByName(
 	ctx context.Context,
 	authorityName string,
 ) (bool, error) {
@@ -57,7 +57,7 @@ func (s *SqliteAuthorityRepository) ExistsByName(
 
 // =============================== WRITE ===============================
 
-func (s *SqliteAuthorityRepository) Create(
+func (r *AuthorityRepository) Create(
 	ctx context.Context,
 	authority entity.Authority,
 ) (entity.Authority, error) {
@@ -69,7 +69,7 @@ func (s *SqliteAuthorityRepository) Create(
 	)
 }
 
-func (s *SqliteAuthorityRepository) Update(
+func (r *AuthorityRepository) Update(
 	ctx context.Context,
 	authority entity.Authority,
 ) (entity.Authority, error) {
@@ -80,7 +80,7 @@ func (s *SqliteAuthorityRepository) Update(
 		"Not implemented yet",
 	)
 }
-func (s *SqliteAuthorityRepository) DeleteByID(
+func (r *AuthorityRepository) DeleteByID(
 	ctx context.Context,
 	id int64,
 ) error {

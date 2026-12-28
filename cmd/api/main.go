@@ -39,12 +39,12 @@ func main() {
 	}
 
 	authorityService := authority.NewService(authorityRepo)
-	authorityHandler := authorityhttp.NewAuthorityHandler(authorityService)
+	authorityHandler := authorityhttp.NewHandler(authorityService)
 
 	mux := http.NewServeMux()
 	authorityRouter := authorityhttp.NewAuthorityRouter(mux, authorityHandler)
 
-	authorityRouter.Handle()
+	authorityRouter.RegisterRoutes()
 
 	server := &http.Server{
 		Addr:    fmt.Sprintf(":%d", cfg.Server.Port),

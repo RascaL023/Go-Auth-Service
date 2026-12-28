@@ -68,7 +68,7 @@ func (m *MemoryAuthorityRepository) FindByIDs(
 	return datas, nil
 }
 
-func (m *MemoryAuthorityRepository) ExistByName(
+func (m *MemoryAuthorityRepository) ExistsByName(
 	_ context.Context,
 	authorityName string,
 ) (bool, error) {

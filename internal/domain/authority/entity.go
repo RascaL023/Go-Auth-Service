@@ -23,7 +23,7 @@ type Authority struct {
 }
 
 func NewAuthority(name string, description *string) (Authority, error) {
-	validated, err := validateAuthorityInput(name, description)
+	validated, err := normalizeAndValidate(name, description)
 	if err != nil {
 		return Authority{}, err
 	}
@@ -34,13 +34,13 @@ func NewAuthority(name string, description *string) (Authority, error) {
 	}, nil
 }
 
-func (a Authority) ReplaceAll(name string, description *string) (Authority, error) {
-	return a.with(name, description)
+func (a Authority) Replace(name string, description *string) (Authority, error) {
+	return a.withValidated(name, description)
 }
 
-func (a Authority) ApplyPatch(name, description PatchField) (Authority, error) {
+func (a Authority) Patch(name, description PatchField) (Authority, error) {
 	if name.Set && name.Value == nil {
-		return Authority{}, validationError("name", "name must not be null")
+		return Authority{}, newFieldError("name", "name must not be null")
 	}
 
 	nextName := a.Name
@@ -53,13 +53,13 @@ func (a Authority) ApplyPatch(name, description PatchField) (Authority, error) {
 		nextDescription = description.Value
 	}
 
-	return a.with(nextName, nextDescription)
+	return a.withValidated(nextName, nextDescription)
 }
 
 // with returns a copy of the authority with name and description replaced,
 // validating the new values first.
-func (a Authority) with(name string, description *string) (Authority, error) {
-	validated, err := validateAuthorityInput(name, description)
+func (a Authority) withValidated(name string, description *string) (Authority, error) {
+	validated, err := normalizeAndValidate(name, description)
 	if err != nil {
 		return Authority{}, err
 	}
@@ -76,11 +76,11 @@ type validatedAuthority struct {
 	description *string
 }
 
-func validateAuthorityInput(name string, description *string) (validatedAuthority, error) {
+func normalizeAndValidate(name string, description *string) (validatedAuthority, error) {
 	trimmedName := strings.TrimSpace(name)
 
 	if trimmedName == "" {
-		return validatedAuthority{}, validationError("name", "name is required")
+		return validatedAuthority{}, newFieldError("name", "name is required")
 	}
 
 	if err := validateText("name", trimmedName, MAX_NAME_LENGTH); err != nil {
@@ -101,17 +101,17 @@ func validateAuthorityInput(name string, description *string) (validatedAuthorit
 
 func validateText(field, value string, maxRunes int) error {
 	if utf8.RuneCountInString(value) > maxRunes {
-		return validationError(field, fmt.Sprintf("%s must be at most %d characters", field, maxRunes))
+		return newFieldError(field, fmt.Sprintf("%s must be at most %d characters", field, maxRunes))
 	}
 
 	if hasControlCharacters(value) {
-		return validationError(field, fmt.Sprintf("%s must not contain control characters", field))
+		return newFieldError(field, fmt.Sprintf("%s must not contain control characters", field))
 	}
 
 	return nil
 }
 
-func validationError(field, message string) error {
+func newFieldError(field, message string) error {
 	return domain.NewValidationError(domain.FieldError{Field: field, Message: message})
 }
 

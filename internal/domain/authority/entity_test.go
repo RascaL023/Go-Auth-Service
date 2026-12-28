@@ -244,7 +244,7 @@ func TestNewAuthority_ReportsFirstInvalidField(t *testing.T) {
 	assertValidationError(t, err, "name")
 }
 
-func TestAuthority_ReplaceAll(t *testing.T) {
+func TestAuthority_Replace(t *testing.T) {
 	existing := Authority{
 		ID:          7,
 		Name:        "Old",
@@ -254,9 +254,9 @@ func TestAuthority_ReplaceAll(t *testing.T) {
 	}
 
 	t.Run("replaces name and description and trims the name", func(t *testing.T) {
-		got, err := existing.ReplaceAll("  New  ", stringPtr("new description"))
+		got, err := existing.Replace("  New  ", stringPtr("new description"))
 		if err != nil {
-			t.Fatalf("ReplaceAll() returned unexpected error: %v", err)
+			t.Fatalf("Replace() returned unexpected error: %v", err)
 		}
 
 		if got.ID != existing.ID {
@@ -277,9 +277,9 @@ func TestAuthority_ReplaceAll(t *testing.T) {
 	})
 
 	t.Run("nil description clears the description", func(t *testing.T) {
-		got, err := existing.ReplaceAll("New", nil)
+		got, err := existing.Replace("New", nil)
 		if err != nil {
-			t.Fatalf("ReplaceAll() returned unexpected error: %v", err)
+			t.Fatalf("Replace() returned unexpected error: %v", err)
 		}
 
 		if got.Name != "New" {
@@ -291,7 +291,7 @@ func TestAuthority_ReplaceAll(t *testing.T) {
 	})
 
 	t.Run("invalid name returns an error and a zero entity", func(t *testing.T) {
-		got, err := existing.ReplaceAll("   ", stringPtr("new description"))
+		got, err := existing.Replace("   ", stringPtr("new description"))
 		assertValidationError(t, err, "name")
 		if got != (Authority{}) {
 			t.Errorf("got %+v, want zero Authority on error", got)
@@ -299,7 +299,7 @@ func TestAuthority_ReplaceAll(t *testing.T) {
 	})
 
 	t.Run("invalid description returns an error and a zero entity", func(t *testing.T) {
-		got, err := existing.ReplaceAll("New", stringPtr(strings.Repeat("b", MAX_DESCRIPTION_LENGTH+1)))
+		got, err := existing.Replace("New", stringPtr(strings.Repeat("b", MAX_DESCRIPTION_LENGTH+1)))
 		assertValidationError(t, err, "description")
 		if got != (Authority{}) {
 			t.Errorf("got %+v, want zero Authority on error", got)
@@ -307,7 +307,7 @@ func TestAuthority_ReplaceAll(t *testing.T) {
 	})
 }
 
-func TestAuthority_ApplyPatch(t *testing.T) {
+func TestAuthority_Patch(t *testing.T) {
 	existing := Authority{
 		ID:          3,
 		Name:        "Original",
@@ -317,9 +317,9 @@ func TestAuthority_ApplyPatch(t *testing.T) {
 	}
 
 	t.Run("absent fields keep current values", func(t *testing.T) {
-		got, err := existing.ApplyPatch(PatchField{}, PatchField{})
+		got, err := existing.Patch(PatchField{}, PatchField{})
 		if err != nil {
-			t.Fatalf("ApplyPatch() returned unexpected error: %v", err)
+			t.Fatalf("Patch() returned unexpected error: %v", err)
 		}
 
 		if got.Name != "Original" {
@@ -337,9 +337,9 @@ func TestAuthority_ApplyPatch(t *testing.T) {
 	})
 
 	t.Run("name only updates the name and trims it", func(t *testing.T) {
-		got, err := existing.ApplyPatch(patchString(stringPtr("  New  ")), PatchField{})
+		got, err := existing.Patch(patchString(stringPtr("  New  ")), PatchField{})
 		if err != nil {
-			t.Fatalf("ApplyPatch() returned unexpected error: %v", err)
+			t.Fatalf("Patch() returned unexpected error: %v", err)
 		}
 
 		if got.Name != "New" {
@@ -351,9 +351,9 @@ func TestAuthority_ApplyPatch(t *testing.T) {
 	})
 
 	t.Run("description only updates the description", func(t *testing.T) {
-		got, err := existing.ApplyPatch(PatchField{}, patchString(stringPtr("new description")))
+		got, err := existing.Patch(PatchField{}, patchString(stringPtr("new description")))
 		if err != nil {
-			t.Fatalf("ApplyPatch() returned unexpected error: %v", err)
+			t.Fatalf("Patch() returned unexpected error: %v", err)
 		}
 
 		if got.Name != "Original" {
@@ -365,7 +365,7 @@ func TestAuthority_ApplyPatch(t *testing.T) {
 	})
 
 	t.Run("invalid name leaves the receiver untouched and returns a zero entity", func(t *testing.T) {
-		got, err := existing.ApplyPatch(patchString(stringPtr("  ")), patchString(stringPtr("new description")))
+		got, err := existing.Patch(patchString(stringPtr("  ")), patchString(stringPtr("new description")))
 		assertValidationError(t, err, "name")
 		if got != (Authority{}) {
 			t.Errorf("got %+v, want zero Authority on error", got)
@@ -376,7 +376,7 @@ func TestAuthority_ApplyPatch(t *testing.T) {
 	})
 
 	t.Run("invalid description leaves the receiver untouched", func(t *testing.T) {
-		got, err := existing.ApplyPatch(patchString(stringPtr("New")), patchString(stringPtr("Guru\nBandung")))
+		got, err := existing.Patch(patchString(stringPtr("New")), patchString(stringPtr("Guru\nBandung")))
 		assertValidationError(t, err, "description")
 		if got != (Authority{}) {
 			t.Errorf("got %+v, want zero Authority on error", got)
@@ -387,9 +387,9 @@ func TestAuthority_ApplyPatch(t *testing.T) {
 	})
 
 	t.Run("null description clears it", func(t *testing.T) {
-		got, err := existing.ApplyPatch(PatchField{}, patchString(nil))
+		got, err := existing.Patch(PatchField{}, patchString(nil))
 		if err != nil {
-			t.Fatalf("ApplyPatch() returned unexpected error: %v", err)
+			t.Fatalf("Patch() returned unexpected error: %v", err)
 		}
 
 		if got.Name != "Original" {
@@ -407,7 +407,7 @@ func TestAuthority_ApplyPatch(t *testing.T) {
 	})
 
 	t.Run("null name is rejected because the name is required", func(t *testing.T) {
-		got, err := existing.ApplyPatch(patchString(nil), PatchField{})
+		got, err := existing.Patch(patchString(nil), PatchField{})
 		assertValidationError(t, err, "name")
 		if got != (Authority{}) {
 			t.Errorf("got %+v, want zero Authority on error", got)

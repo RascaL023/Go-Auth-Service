@@ -24,8 +24,8 @@ func (r AuthorityAdminRequest) toCreateInput() authority.CreateInput {
 	}
 }
 
-func (r AuthorityAdminRequest) toUpdateInput(id int64) authority.UpdateInput {
-	return authority.UpdateInput{
+func (r AuthorityAdminRequest) toReplaceInput(id int64) authority.ReplaceInput {
+	return authority.ReplaceInput{
 		ID:          id,
 		Name:        r.Name,
 		Description: r.Description,

@@ -43,7 +43,7 @@ func (s *SqliteAuthorityRepository) FindByIDs(
 	)
 }
 
-func (s *SqliteAuthorityRepository) ExistByName(
+func (s *SqliteAuthorityRepository) ExistsByName(
 	ctx context.Context,
 	authorityName string,
 ) (bool, error) {

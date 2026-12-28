@@ -13,19 +13,19 @@ import (
 
 const MAX_REQUEST_BODY_SIZE = 1 << 20 // 1 MiB
 
-type AuthorityHandler struct {
+type Handler struct {
 	service *authority.Service
 }
 
-func NewAuthorityHandler(service *authority.Service) *AuthorityHandler {
-	return &AuthorityHandler{
+func NewHandler(service *authority.Service) *Handler {
+	return &Handler{
 		service: service,
 	}
 }
 
 // =========== READ ===========
 
-func (h *AuthorityHandler) GetByID(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) GetByID(w http.ResponseWriter, r *http.Request) {
 	id, err := helper.ParseID(r.PathValue("id"))
 	if err != nil {
 		helper.RespondError(w, err.Error(), nil, err)
@@ -38,15 +38,15 @@ func (h *AuthorityHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result := ToAuthorityPublicResponse(output)
+	result := toPublicResponse(output)
 	helper.RespondSuccess(w, 200, "Authority successfully retrivied", result)
 }
 
 // =========== WRITE ===========
 
-func (h *AuthorityHandler) Create(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	var request AuthorityAdminRequest
-	if err := decode(w, r, &request); err != nil {
+	if err := decodeJSONBody(w, r, &request); err != nil {
 		helper.RespondError(w, err.Error(), nil, err)
 		return
 	}
@@ -57,11 +57,11 @@ func (h *AuthorityHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	response := ToAuthorityAdminResponse(saved)
+	response := toAdminResponse(saved)
 	helper.RespondSuccess(w, 201, "Authority successfully created", response)
 }
 
-func (h *AuthorityHandler) Replace(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Replace(w http.ResponseWriter, r *http.Request) {
 	id, err := helper.ParseID(r.PathValue("id"))
 	if err != nil {
 		helper.RespondError(w, err.Error(), nil, err)
@@ -69,21 +69,21 @@ func (h *AuthorityHandler) Replace(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var request AuthorityAdminRequest
-	if err := decode(w, r, &request); err != nil {
+	if err := decodeJSONBody(w, r, &request); err != nil {
 		helper.RespondError(w, err.Error(), nil, err)
 		return
 	}
 
-	saved, err := h.service.ReplaceAll(r.Context(), request.toUpdateInput(id))
+	saved, err := h.service.Replace(r.Context(), request.toReplaceInput(id))
 	if err != nil {
 		helper.RespondError(w, err.Error(), nil, err)
 		return
 	}
 
-	helper.RespondSuccess(w, 200, "Authority successfully updated", ToAuthorityAdminResponse(saved))
+	helper.RespondSuccess(w, 200, "Authority successfully updated", toAdminResponse(saved))
 }
 
-func (h *AuthorityHandler) Patch(w http.ResponseWriter, r *http.Request) {
+func (h *Handler) Patch(w http.ResponseWriter, r *http.Request) {
 	id, err := helper.ParseID(r.PathValue("id"))
 	if err != nil {
 		helper.RespondError(w, err.Error(), nil, err)
@@ -91,23 +91,23 @@ func (h *AuthorityHandler) Patch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	var request AuthorityAdminPatchRequest
-	if err := decode(w, r, &request); err != nil {
+	if err := decodeJSONBody(w, r, &request); err != nil {
 		helper.RespondError(w, err.Error(), nil, err)
 		return
 	}
 
-	saved, err := h.service.ApplyPatch(r.Context(), request.toPatchInput(id))
+	saved, err := h.service.Patch(r.Context(), request.toPatchInput(id))
 	if err != nil {
 		helper.RespondError(w, err.Error(), nil, err)
 		return
 	}
 
-	helper.RespondSuccess(w, 200, "Authority successfully patched", ToAuthorityAdminResponse(saved))
+	helper.RespondSuccess(w, 200, "Authority successfully patched", toAdminResponse(saved))
 }
 
 // =========== UTIL ===========
 
-func decode(w http.ResponseWriter, r *http.Request, target any) error {
+func decodeJSONBody(w http.ResponseWriter, r *http.Request, target any) error {
 	defer r.Body.Close()
 
 	r.Body = http.MaxBytesReader(w, r.Body, MAX_REQUEST_BODY_SIZE)
@@ -116,7 +116,7 @@ func decode(w http.ResponseWriter, r *http.Request, target any) error {
 	decoder.DisallowUnknownFields()
 
 	if err := decoder.Decode(target); err != nil {
-		return malformedJSONError(err)
+		return toRequestBodyError(err)
 	}
 
 	if err := decoder.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
@@ -126,7 +126,7 @@ func decode(w http.ResponseWriter, r *http.Request, target any) error {
 	return nil
 }
 
-func malformedJSONError(err error) error {
+func toRequestBodyError(err error) error {
 	var tooLarge *http.MaxBytesError
 	if errors.As(err, &tooLarge) {
 		return appHttp.NewError(appHttp.ErrPayloadTooLarge, "Request body is too large")

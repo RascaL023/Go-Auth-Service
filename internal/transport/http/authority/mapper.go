@@ -9,14 +9,14 @@ import (
 
 type Timestamp int64
 
-func ToAuthorityPublicResponse(a authority.Output) AuthorityPublicResponse {
+func toPublicResponse(a authority.Output) AuthorityPublicResponse {
 	return AuthorityPublicResponse{
 		ID:   a.ID,
 		Name: a.Name,
 	}
 }
 
-func ToAuthorityAdminResponse(a authority.Output) AuthorityAdminResponse {
+func toAdminResponse(a authority.Output) AuthorityAdminResponse {
 	return AuthorityAdminResponse{
 		ID:   a.ID,
 		Name: a.Name,

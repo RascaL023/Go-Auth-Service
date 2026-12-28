@@ -27,7 +27,7 @@ func ParseID(rawID string) (int64, error) {
 	return id, nil
 }
 
-func Pagination(r *http.Request) (page int, size int, err error) {
+func ParsePagination(r *http.Request) (page int, size int, err error) {
 	page, err = strconv.Atoi(r.URL.Query().Get("page"))
 	if err != nil {
 		err = appHttp.NewError(

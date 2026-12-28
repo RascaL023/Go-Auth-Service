@@ -253,29 +253,29 @@ func TestMemoryAuthorityRepository_FindByIDs(t *testing.T) {
 	})
 }
 
-func TestMemoryAuthorityRepository_ExistByName(t *testing.T) {
+func TestMemoryAuthorityRepository_ExistsByName(t *testing.T) {
 	t.Run("exists", func(t *testing.T) {
 		repo, ctx := newTestAuthorityMemoryRepository(t)
 		repo.Create(ctx, authority.Authority{Name: "authority.exists"})
 
-		exist, err := repo.ExistByName(ctx, "authority.exists")
+		exist, err := repo.ExistsByName(ctx, "authority.exists")
 		if err != nil {
 			t.Error("failed to call method")
 		}
 		if !exist {
-			t.Error("expected ExistByName to return true for existing name")
+			t.Error("expected ExistsByName to return true for existing name")
 		}
 	})
 
 	t.Run("doesn't exist", func(t *testing.T) {
 		repo, ctx := newTestAuthorityMemoryRepository(t)
 
-		exist, err := repo.ExistByName(ctx, "nonexistent")
+		exist, err := repo.ExistsByName(ctx, "nonexistent")
 		if err != nil {
 			t.Error("failed to call method")
 		}
 		if exist {
-			t.Error("expected ExistByName to return false for non-existent name")
+			t.Error("expected ExistsByName to return false for non-existent name")
 		}
 	})
 }
@@ -412,7 +412,7 @@ func TestMemoryAuthorityRepository_Update(t *testing.T) {
 			t.Fatalf("unexpected error: %v", err)
 		}
 
-		exist, err := repo.ExistByName(ctx, "authority.new")
+		exist, err := repo.ExistsByName(ctx, "authority.new")
 		if err != nil {
 			t.Error("failed to call method")
 		}
@@ -420,7 +420,7 @@ func TestMemoryAuthorityRepository_Update(t *testing.T) {
 			t.Error("expected new name to exist in nameIndex after update")
 		}
 
-		exist, err = repo.ExistByName(ctx, "authority.old")
+		exist, err = repo.ExistsByName(ctx, "authority.old")
 		if err != nil {
 			t.Error("failed to call method")
 		}
@@ -531,7 +531,7 @@ func TestMemoryAuthorityRepository_DeleteByID(t *testing.T) {
 			t.Fatalf("unexpected error: %v", err)
 		}
 
-		exist, err := repo.ExistByName(ctx, "authority.delete")
+		exist, err := repo.ExistsByName(ctx, "authority.delete")
 		if err != nil {
 			t.Error("failed to call method")
 		}

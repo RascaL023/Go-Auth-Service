@@ -293,7 +293,7 @@ func TestService_Update_Valid(t *testing.T) {
 	f := newFixture(t)
 	created := f.create(t, "Original", stringPtr("old description"))
 
-	output, err := f.svc.ReplaceAll(f.ctx, domainAuthority.UpdateInput{
+	output, err := f.svc.Replace(f.ctx, domainAuthority.ReplaceInput{
 		ID:          created.ID,
 		Name:        "  Renamed  ",
 		Description: stringPtr("new description"),
@@ -325,7 +325,7 @@ func TestService_Update_ClearsDescriptionWhenNil(t *testing.T) {
 	f := newFixture(t)
 	created := f.create(t, "Original", stringPtr("old description"))
 
-	output, err := f.svc.ReplaceAll(f.ctx, domainAuthority.UpdateInput{
+	output, err := f.svc.Replace(f.ctx, domainAuthority.ReplaceInput{
 		ID:          created.ID,
 		Name:        "Renamed",
 		Description: nil,
@@ -346,12 +346,12 @@ func TestService_Update_Invalid(t *testing.T) {
 
 	tests := []struct {
 		description string
-		input       domainAuthority.UpdateInput
+		input       domainAuthority.ReplaceInput
 		wantField   string
 	}{
 		{
 			description: "empty name",
-			input: domainAuthority.UpdateInput{
+			input: domainAuthority.ReplaceInput{
 				ID:   1,
 				Name: "",
 			},
@@ -359,7 +359,7 @@ func TestService_Update_Invalid(t *testing.T) {
 		},
 		{
 			description: "whitespace-only name",
-			input: domainAuthority.UpdateInput{
+			input: domainAuthority.ReplaceInput{
 				ID:   1,
 				Name: "   ",
 			},
@@ -367,7 +367,7 @@ func TestService_Update_Invalid(t *testing.T) {
 		},
 		{
 			description: "name longer than 100 runes",
-			input: domainAuthority.UpdateInput{
+			input: domainAuthority.ReplaceInput{
 				ID:   1,
 				Name: tooLongName,
 			},
@@ -375,7 +375,7 @@ func TestService_Update_Invalid(t *testing.T) {
 		},
 		{
 			description: "name with newline",
-			input: domainAuthority.UpdateInput{
+			input: domainAuthority.ReplaceInput{
 				ID:   1,
 				Name: "Orig\ninal",
 			},
@@ -383,7 +383,7 @@ func TestService_Update_Invalid(t *testing.T) {
 		},
 		{
 			description: "description longer than 500 runes",
-			input: domainAuthority.UpdateInput{
+			input: domainAuthority.ReplaceInput{
 				ID:          1,
 				Name:        "Renamed",
 				Description: stringPtr(tooLongDescription),
@@ -392,7 +392,7 @@ func TestService_Update_Invalid(t *testing.T) {
 		},
 		{
 			description: "description with control character",
-			input: domainAuthority.UpdateInput{
+			input: domainAuthority.ReplaceInput{
 				ID:          1,
 				Name:        "Renamed",
 				Description: stringPtr("bad\tvalue"),
@@ -406,7 +406,7 @@ func TestService_Update_Invalid(t *testing.T) {
 			f := newFixture(t)
 			created := f.create(t, "Original", stringPtr("old description"))
 
-			_, err := f.svc.ReplaceAll(f.ctx, tt.input)
+			_, err := f.svc.Replace(f.ctx, tt.input)
 			assertValidationError(t, err, tt.wantField)
 
 			// The rejected update must not overwrite the stored entity.
@@ -420,7 +420,7 @@ func TestService_Update_Duplicate(t *testing.T) {
 	taken := f.create(t, "Taken", nil)
 	other := f.create(t, "Other", stringPtr("other description"))
 
-	_, err := f.svc.ReplaceAll(f.ctx, domainAuthority.UpdateInput{
+	_, err := f.svc.Replace(f.ctx, domainAuthority.ReplaceInput{
 		ID:          other.ID,
 		Name:        taken.Name,
 		Description: stringPtr("should not be applied"),
@@ -433,7 +433,7 @@ func TestService_Update_Duplicate(t *testing.T) {
 func TestService_Update_NotFound(t *testing.T) {
 	f := newFixture(t)
 
-	_, err := f.svc.ReplaceAll(f.ctx, domainAuthority.UpdateInput{
+	_, err := f.svc.Replace(f.ctx, domainAuthority.ReplaceInput{
 		ID:   999,
 		Name: "New name",
 	})
@@ -445,7 +445,7 @@ func TestService_Patch_Valid(t *testing.T) {
 	created := f.create(t, "Original", stringPtr("old description"))
 
 	t.Run("name only keeps the description", func(t *testing.T) {
-		output, err := f.svc.ApplyPatch(f.ctx, domainAuthority.PatchInput{
+		output, err := f.svc.Patch(f.ctx, domainAuthority.PatchInput{
 			ID:          created.ID,
 			Name:        patchString(stringPtr("  Renamed  ")),
 			Description: domainAuthority.PatchField{},
@@ -467,7 +467,7 @@ func TestService_Patch_Valid(t *testing.T) {
 	})
 
 	t.Run("description only keeps the name", func(t *testing.T) {
-		output, err := f.svc.ApplyPatch(f.ctx, domainAuthority.PatchInput{
+		output, err := f.svc.Patch(f.ctx, domainAuthority.PatchInput{
 			ID:          created.ID,
 			Name:        domainAuthority.PatchField{},
 			Description: patchString(stringPtr("new description")),
@@ -486,7 +486,7 @@ func TestService_Patch_Valid(t *testing.T) {
 	})
 
 	t.Run("null description clears it", func(t *testing.T) {
-		output, err := f.svc.ApplyPatch(f.ctx, domainAuthority.PatchInput{
+		output, err := f.svc.Patch(f.ctx, domainAuthority.PatchInput{
 			ID:          created.ID,
 			Name:        domainAuthority.PatchField{},
 			Description: patchString(nil),
@@ -502,7 +502,7 @@ func TestService_Patch_Valid(t *testing.T) {
 	})
 
 	t.Run("both fields at once", func(t *testing.T) {
-		output, err := f.svc.ApplyPatch(f.ctx, domainAuthority.PatchInput{
+		output, err := f.svc.Patch(f.ctx, domainAuthority.PatchInput{
 			ID:          created.ID,
 			Name:        patchString(stringPtr("Final")),
 			Description: patchString(stringPtr("final description")),
@@ -518,7 +518,7 @@ func TestService_Patch_Valid(t *testing.T) {
 	})
 
 	t.Run("empty patch is rejected", func(t *testing.T) {
-		_, err := f.svc.ApplyPatch(f.ctx, domainAuthority.PatchInput{ID: created.ID})
+		_, err := f.svc.Patch(f.ctx, domainAuthority.PatchInput{ID: created.ID})
 		assertValidationError(t, err, domainAuthority.EMPTY_PATCH_FIELD_TEXT)
 		f.assertAuthority(t, created.ID, "Final", stringPtr("final description"))
 	})
@@ -590,7 +590,7 @@ func TestService_Patch_Invalid(t *testing.T) {
 			f := newFixture(t)
 			created := f.create(t, "Original", stringPtr("old description"))
 
-			_, err := f.svc.ApplyPatch(f.ctx, tt.input)
+			_, err := f.svc.Patch(f.ctx, tt.input)
 			assertValidationError(t, err, tt.wantField)
 
 			f.assertAuthorityNotUpdated(t, created.ID, "Original", stringPtr("old description"))
@@ -603,7 +603,7 @@ func TestService_Patch_Duplicate(t *testing.T) {
 	taken := f.create(t, "Taken", nil)
 	other := f.create(t, "Other", stringPtr("other description"))
 
-	_, err := f.svc.ApplyPatch(f.ctx, domainAuthority.PatchInput{
+	_, err := f.svc.Patch(f.ctx, domainAuthority.PatchInput{
 		ID:          other.ID,
 		Name:        patchString(stringPtr(taken.Name)),
 		Description: domainAuthority.PatchField{},
@@ -616,7 +616,7 @@ func TestService_Patch_Duplicate(t *testing.T) {
 func TestService_Patch_NotFound(t *testing.T) {
 	f := newFixture(t)
 
-	_, err := f.svc.ApplyPatch(f.ctx, domainAuthority.PatchInput{
+	_, err := f.svc.Patch(f.ctx, domainAuthority.PatchInput{
 		ID:   999,
 		Name: patchString(stringPtr("New name")),
 	})

@@ -44,7 +44,7 @@ func (p *PostgreAuthorityRepository) FindByIDs(
 	)
 }
 
-func (p *PostgreAuthorityRepository) ExistByName(
+func (p *PostgreAuthorityRepository) ExistsByName(
 	ctx context.Context,
 	authorityName string,
 ) (bool, error) {

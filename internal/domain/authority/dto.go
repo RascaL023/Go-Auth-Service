@@ -5,7 +5,7 @@ type CreateInput struct {
 	Description *string
 }
 
-type UpdateInput struct {
+type ReplaceInput struct {
 	ID          int64
 	Name        string
 	Description *string

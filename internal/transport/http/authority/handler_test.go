@@ -26,11 +26,11 @@ func newAPI(t *testing.T) *api {
 	}
 
 	service := domainAuthority.NewService(repo)
-	handler := NewAuthorityHandler(service)
+	handler := NewHandler(service)
 
 	mux := http.NewServeMux()
 	router := NewAuthorityRouter(mux, handler)
-	router.Handle()
+	router.RegisterRoutes()
 
 	return &api{mux: mux}
 }

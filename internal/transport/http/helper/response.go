@@ -35,7 +35,7 @@ type paginationMeta struct {
 }
 
 func RespondSuccess(w http.ResponseWriter, status int, message string, data any) {
-	writeJSON(w, status, message, data)
+	writeSuccess(w, status, message, data)
 }
 
 func RespondError(w http.ResponseWriter, message string, data any, err error) {
@@ -84,8 +84,8 @@ func toHTTPFieldErrors(fields []domain.FieldError) []appHttp.FieldError {
 	return mapped
 }
 
-func writeJSON(w http.ResponseWriter, status int, message string, data any) {
-	writeResponse(w, status, envelope{
+func writeSuccess(w http.ResponseWriter, status int, message string, data any) {
+	writeResponseJSON(w, status, envelope{
 		Success: true,
 		Message: message,
 		Data:    data,
@@ -93,8 +93,8 @@ func writeJSON(w http.ResponseWriter, status int, message string, data any) {
 	})
 }
 
-func writePage(w http.ResponseWriter, status int, message string, data any, page, size, total int) {
-	writeResponse(w, status, envelope{
+func writePaginated(w http.ResponseWriter, status int, message string, data any, page, size, total int) {
+	writeResponseJSON(w, status, envelope{
 		Success: true,
 		Message: message,
 		Data:    data,
@@ -103,7 +103,7 @@ func writePage(w http.ResponseWriter, status int, message string, data any, page
 }
 
 func writeValidationError(w http.ResponseWriter, status int, message string, errors any) {
-	writeResponse(w, status, envelope{
+	writeResponseJSON(w, status, envelope{
 		Success:   false,
 		Message:   message,
 		Errors:    errors,
@@ -113,7 +113,7 @@ func writeValidationError(w http.ResponseWriter, status int, message string, err
 }
 
 func writeError(w http.ResponseWriter, status int, message, errorCode string) {
-	writeResponse(w, status, envelope{
+	writeResponseJSON(w, status, envelope{
 		Success:   false,
 		Message:   message,
 		ErrorCode: errorCode,
@@ -121,7 +121,7 @@ func writeError(w http.ResponseWriter, status int, message, errorCode string) {
 	})
 }
 
-func writeResponse(w http.ResponseWriter, status int, response envelope) {
+func writeResponseJSON(w http.ResponseWriter, status int, response envelope) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(response)

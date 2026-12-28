@@ -79,16 +79,16 @@ func (s *Service) Create(
 	return toOutput(saved), nil
 }
 
-func (s *Service) ReplaceAll(
+func (s *Service) Replace(
 	ctx context.Context,
-	input UpdateInput,
+	input ReplaceInput,
 ) (Output, error) {
 	existing, err := s.repo.FindByID(ctx, input.ID)
 	if err != nil {
 		return Output{}, err
 	}
 
-	updated, err := existing.ReplaceAll(input.Name, input.Description)
+	updated, err := existing.Replace(input.Name, input.Description)
 	if err != nil {
 		return Output{}, err
 	}
@@ -96,7 +96,7 @@ func (s *Service) ReplaceAll(
 	return s.persistUpdate(ctx, existing, updated)
 }
 
-func (s *Service) ApplyPatch(
+func (s *Service) Patch(
 	ctx context.Context,
 	input PatchInput,
 ) (Output, error) {
@@ -114,7 +114,7 @@ func (s *Service) ApplyPatch(
 		return Output{}, err
 	}
 
-	updated, err := existing.ApplyPatch(input.Name, input.Description)
+	updated, err := existing.Patch(input.Name, input.Description)
 	if err != nil {
 		return Output{}, err
 	}
@@ -150,7 +150,7 @@ func (s *Service) persistUpdate(
 }
 
 func (s *Service) ensureNameAvailable(ctx context.Context, name string) error {
-	exist, err := s.repo.ExistByName(ctx, name)
+	exist, err := s.repo.ExistsByName(ctx, name)
 	if err != nil {
 		return err
 	}

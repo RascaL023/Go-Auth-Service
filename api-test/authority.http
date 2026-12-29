@@ -71,3 +71,7 @@ Content-Type: application/json
     "name": "Test Authority Done",
     "description": "Done description"
 }
+
+
+### Hard delete By ID, expected 204 no content
+DELETE {{baseUrl}}/authorities/1

@@ -35,21 +35,24 @@ Status: 🟡 1/3 drivers — entity, Memory repository, service and 4/6 HTTP rou
 | Update | ✅ | ❌ | ❌ |
 | DeleteByID | ✅ | ❌ | ❌ |
 
+
 #### Service
 - [x] GetByID.
 - [x] GetByIDs (Questioned pattern)
+- [ ] GetAll, search, filter, pagination
 - [x] Create.
-- [x] ReplaceAll.
-- [x] ApplyPatch.
+- [x] Replace.
+- [x] Patch.
 - [x] DeleteByID.
 
 #### HTTP Handler
 - [x] GetByID.
 - [ ] GetByIDs.
+- [ ] GetAll, search, filter, pagination.
 - [x] Create.
 - [x] Replace.
 - [x] Patch.
-- [ ] DeleteByID.
+- [x] DeleteByID.
 
 ---
 
@@ -58,7 +61,7 @@ This task is optionally, but recomended to be cleared,
 due to performance and cleaner code.
 
 - [ ] Restructure test files.
-Current test files not fully isolated.
-For example, service layer use memory authority repo,
-the code of service itself might not tested because
-some error covered/produced from repository layer.
+    Current test files not fully isolated.
+    For example, service layer use memory authority repo,
+    the code of service itself might not tested because
+    some error covered/produced from repository layer.

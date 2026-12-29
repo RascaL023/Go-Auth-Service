@@ -23,4 +23,5 @@ func (r *AuthorityRouter) RegisterRoutes() {
 	r.mux.HandleFunc("POST "+baseEndpoint, r.handler.Create)
 	r.mux.HandleFunc("PUT "+baseEndpoint+"/{id}", r.handler.Replace)
 	r.mux.HandleFunc("PATCH "+baseEndpoint+"/{id}", r.handler.Patch)
+	r.mux.HandleFunc("DELETE "+baseEndpoint+"/{id}", r.handler.Delete)
 }

@@ -110,3 +110,10 @@ Content-Type: application/json
 {
     "description": "Does not exist"
 }
+
+
+### Delete unknown ID, expected 404 NOT_FOUND
+DELETE {{baseUrl}}/authorities/999999
+
+### Delete invalid ID, expected 400 BAD_REQUEST
+DELETE {{baseUrl}}/authorities/not-a-number

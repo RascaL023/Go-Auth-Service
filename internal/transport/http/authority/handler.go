@@ -105,6 +105,21 @@ func (h *Handler) Patch(w http.ResponseWriter, r *http.Request) {
 	helper.RespondSuccess(w, 200, "Authority successfully patched", toAdminResponse(saved))
 }
 
+func (h *Handler) Delete(w http.ResponseWriter, r *http.Request) {
+	id, err := helper.ParseID(r.PathValue("id"))
+	if err != nil {
+		helper.RespondError(w, err.Error(), nil, err)
+		return
+	}
+
+	if err := h.service.DeleteByID(r.Context(), id); err != nil {
+		helper.RespondError(w, err.Error(), nil, err)
+		return
+	}
+
+	helper.RespondSuccessNoContent(w)
+}
+
 // =========== UTIL ===========
 
 func decodeJSONBody(w http.ResponseWriter, r *http.Request, target any) error {

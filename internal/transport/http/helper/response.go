@@ -38,6 +38,10 @@ func RespondSuccess(w http.ResponseWriter, status int, message string, data any)
 	writeSuccess(w, status, message, data)
 }
 
+func RespondSuccessNoContent(w http.ResponseWriter) {
+	writeResponseJSON(w, http.StatusNoContent, envelope{})
+}
+
 func RespondError(w http.ResponseWriter, message string, data any, err error) {
 	switch {
 
@@ -124,7 +128,10 @@ func writeError(w http.ResponseWriter, status int, message, errorCode string) {
 func writeResponseJSON(w http.ResponseWriter, status int, response envelope) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(response)
+
+	if status != http.StatusNoContent {
+		_ = json.NewEncoder(w).Encode(response)
+	}
 }
 
 func newMeta(pagination *paginationMeta) responseMeta {

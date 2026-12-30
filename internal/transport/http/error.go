@@ -5,11 +5,12 @@ import (
 )
 
 var (
-	ErrBadJSONBody     = errors.New("bad json body")
-	ErrBadParam        = errors.New("bad parameter")
-	ErrPayloadTooLarge = errors.New("payload too large")
-	ErrUnauthorized    = errors.New("unauthorized")
-	ErrForbidden       = errors.New("forbidden")
+	ErrBadJSONBody      = errors.New("bad json body")
+	ErrBadParam         = errors.New("bad parameter")
+	ErrPayloadTooLarge  = errors.New("payload too large")
+	ErrUnauthorized     = errors.New("unauthorized")
+	ErrForbidden        = errors.New("forbidden")
+	ErrMethodNotAllowed = errors.New("method not allowed")
 )
 
 type FieldError struct {

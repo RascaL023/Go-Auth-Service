@@ -42,7 +42,7 @@ func RespondSuccessNoContent(w http.ResponseWriter) {
 	writeResponseJSON(w, http.StatusNoContent, envelope{})
 }
 
-func RespondError(w http.ResponseWriter, message string, data any, err error) {
+func RespondError(w http.ResponseWriter, err error) {
 	switch {
 
 	// Handler/controller error
@@ -52,14 +52,16 @@ func RespondError(w http.ResponseWriter, message string, data any, err error) {
 		writeError(w, http.StatusBadRequest, err.Error(), "BAD_REQUEST")
 	case errors.Is(err, appHttp.ErrPayloadTooLarge):
 		writeError(w, http.StatusRequestEntityTooLarge, err.Error(), "PAYLOAD_TOO_LARGE")
+	case errors.Is(err, appHttp.ErrMethodNotAllowed):
+		writeError(w, http.StatusMethodNotAllowed, err.Error(), "METHOD_NOT_ALLOWED")
+
+	// Domain/app error
 	case errors.Is(err, domain.ErrInvalid):
 		fields, ok := domain.ValidationFields(err)
 		if !ok {
 			fields = []domain.FieldError{{Field: "request", Message: "Request is invalid"}}
 		}
 		writeValidationError(w, http.StatusBadRequest, "Validation failed", toHTTPFieldErrors(fields))
-
-	// Domain/service error
 	case errors.Is(err, domain.ErrConflict):
 		writeError(w, http.StatusConflict, err.Error(), "CONFLICT")
 	case errors.Is(err, domain.ErrNotFound):

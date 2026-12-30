@@ -28,13 +28,13 @@ func NewHandler(service *authority.Service) *Handler {
 func (h *Handler) GetByID(w http.ResponseWriter, r *http.Request) {
 	id, err := helper.ParseID(r.PathValue("id"))
 	if err != nil {
-		helper.RespondError(w, err.Error(), nil, err)
+		helper.RespondError(w, err)
 		return
 	}
 
 	output, err := h.service.GetByID(r.Context(), id)
 	if err != nil {
-		helper.RespondError(w, err.Error(), nil, err)
+		helper.RespondError(w, err)
 		return
 	}
 
@@ -47,13 +47,13 @@ func (h *Handler) GetByID(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	var request AuthorityAdminRequest
 	if err := decodeJSONBody(w, r, &request); err != nil {
-		helper.RespondError(w, err.Error(), nil, err)
+		helper.RespondError(w, err)
 		return
 	}
 
 	saved, err := h.service.Create(r.Context(), request.toCreateInput())
 	if err != nil {
-		helper.RespondError(w, err.Error(), nil, err)
+		helper.RespondError(w, err)
 		return
 	}
 
@@ -64,19 +64,19 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) Replace(w http.ResponseWriter, r *http.Request) {
 	id, err := helper.ParseID(r.PathValue("id"))
 	if err != nil {
-		helper.RespondError(w, err.Error(), nil, err)
+		helper.RespondError(w, err)
 		return
 	}
 
 	var request AuthorityAdminRequest
 	if err := decodeJSONBody(w, r, &request); err != nil {
-		helper.RespondError(w, err.Error(), nil, err)
+		helper.RespondError(w, err)
 		return
 	}
 
 	saved, err := h.service.Replace(r.Context(), request.toReplaceInput(id))
 	if err != nil {
-		helper.RespondError(w, err.Error(), nil, err)
+		helper.RespondError(w, err)
 		return
 	}
 
@@ -86,19 +86,19 @@ func (h *Handler) Replace(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) Patch(w http.ResponseWriter, r *http.Request) {
 	id, err := helper.ParseID(r.PathValue("id"))
 	if err != nil {
-		helper.RespondError(w, err.Error(), nil, err)
+		helper.RespondError(w, err)
 		return
 	}
 
 	var request AuthorityAdminPatchRequest
 	if err := decodeJSONBody(w, r, &request); err != nil {
-		helper.RespondError(w, err.Error(), nil, err)
+		helper.RespondError(w, err)
 		return
 	}
 
 	saved, err := h.service.Patch(r.Context(), request.toPatchInput(id))
 	if err != nil {
-		helper.RespondError(w, err.Error(), nil, err)
+		helper.RespondError(w, err)
 		return
 	}
 
@@ -108,12 +108,12 @@ func (h *Handler) Patch(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) Delete(w http.ResponseWriter, r *http.Request) {
 	id, err := helper.ParseID(r.PathValue("id"))
 	if err != nil {
-		helper.RespondError(w, err.Error(), nil, err)
+		helper.RespondError(w, err)
 		return
 	}
 
 	if err := h.service.DeleteByID(r.Context(), id); err != nil {
-		helper.RespondError(w, err.Error(), nil, err)
+		helper.RespondError(w, err)
 		return
 	}
 
